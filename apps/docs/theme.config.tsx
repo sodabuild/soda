@@ -4,7 +4,7 @@ import { DocsThemeConfig, useConfig } from 'nextra-theme-docs'
 const config: DocsThemeConfig = {
   logo: (
     <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700, letterSpacing: '0.04em' }}>
-      <img src="/logo.png" alt="SODA" width={28} height={28} style={{ borderRadius: 6 }} />
+      <img src="/logo.png" alt="" width={28} height={28} />
       SODA <span style={{ opacity: 0.6, fontWeight: 400 }}>docs</span>
     </span>
   ),
@@ -59,8 +59,9 @@ const config: DocsThemeConfig = {
   feedback: {
     content: null,
   },
+  // No "Edit this page on GitHub" link.
   editLink: {
-    content: 'Edit this page on GitHub',
+    component: null,
   },
 }
 

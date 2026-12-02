@@ -9,7 +9,6 @@ export default {
   reference: 'Reference',
   '-- links': {
     type: 'separator',
-    title: 'Links',
   },
   demo_link: {
     title: 'Live demo ↗',

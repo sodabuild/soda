@@ -26,10 +26,10 @@ export default function StepCard({
       className={[
         "rounded-2xl border p-5 transition",
         state === "active"
-          ? "border-emerald-700/70 bg-zinc-900/60"
+          ? "border-emerald-400 bg-zinc-50"
           : state === "done"
-            ? "border-zinc-800 bg-zinc-900/30"
-            : "border-zinc-900 bg-zinc-900/10",
+            ? "border-zinc-200 bg-zinc-50"
+            : "border-zinc-100 bg-zinc-50",
         locked ? "pointer-events-none select-none opacity-40" : "",
       ].join(" ")}
     >
@@ -40,8 +40,8 @@ export default function StepCard({
             state === "done"
               ? "bg-emerald-500 text-emerald-950"
               : state === "active"
-                ? "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/60"
-                : "bg-zinc-800 text-zinc-500",
+                ? "bg-emerald-100 text-emerald-700 ring-1 ring-emerald-500/60"
+                : "bg-zinc-100 text-zinc-500",
           ].join(" ")}
         >
           {state === "done" ? "✓" : n}
@@ -49,7 +49,7 @@ export default function StepCard({
         <h2
           className={[
             "text-sm font-medium",
-            state === "locked" ? "text-zinc-500" : "text-zinc-100",
+            state === "locked" ? "text-zinc-500" : "text-zinc-900",
           ].join(" ")}
         >
           {title}

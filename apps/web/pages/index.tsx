@@ -19,7 +19,7 @@ const basescan = (kind: "tx" | "address", h: string) => `https://sepolia.basesca
 const short = (h: string) => `${h.slice(0, 8)}…${h.slice(-4)}`;
 
 const focus =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white";
 
 const STEPS = [
   {
@@ -48,7 +48,7 @@ const POINTS = [
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+    <div className="min-h-screen bg-white text-zinc-900">
       <Head>
         <title>SODA · Solana controls every chain</title>
         <meta
@@ -62,11 +62,11 @@ export default function Home() {
         {/* Hero */}
         <section className="px-4 pb-16 pt-16 sm:px-6 sm:pt-24">
           <div className="mx-auto max-w-6xl">
-            <p className="text-sm font-medium text-emerald-300">Built on Solana Alpenglow</p>
-            <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight text-zinc-50 sm:text-6xl">
+            <p className="text-sm font-medium text-emerald-700">Built on Solana Alpenglow</p>
+            <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight text-zinc-900 sm:text-6xl">
               Stay on Solana. Act on every chain.
             </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-zinc-300">
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-zinc-700">
               SODA makes Solana the control layer for other blockchains. Keep your SOL and USDC on Solana, sign
               once in Phantom, and your own account on Base lends on Aave. The other chain checks Solana&apos;s
               finality itself, so no one else holds the keys.
@@ -82,7 +82,7 @@ export default function Home() {
                 href={DOCS_URL}
                 target="_blank"
                 rel="noreferrer"
-                className={`inline-flex min-h-11 items-center rounded-lg border border-zinc-700 px-5 text-sm font-semibold text-zinc-100 transition-colors hover:border-zinc-500 ${focus}`}
+                className={`inline-flex min-h-11 items-center rounded-lg border border-zinc-300 px-5 text-sm font-semibold text-zinc-900 transition-colors hover:border-zinc-400 ${focus}`}
               >
                 Read the docs <span aria-hidden="true">&nbsp;↗</span>
               </a>
@@ -91,22 +91,22 @@ export default function Home() {
         </section>
 
         {/* How it works */}
-        <section aria-labelledby="how" className="border-t border-zinc-800 px-4 py-16 sm:px-6">
+        <section aria-labelledby="how" className="border-t border-zinc-200 px-4 py-16 sm:px-6">
           <div className="mx-auto max-w-6xl">
-            <h2 id="how" className="text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
+            <h2 id="how" className="text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
               How it works
             </h2>
             <ol className="mt-10 grid gap-4 md:grid-cols-3">
               {STEPS.map((s) => (
-                <li key={s.n} className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6">
+                <li key={s.n} className="rounded-xl border border-zinc-200 bg-zinc-50 p-6">
                   <span
                     aria-hidden="true"
-                    className="flex size-8 items-center justify-center rounded-full border border-emerald-400/40 font-mono text-sm text-emerald-300"
+                    className="flex size-8 items-center justify-center rounded-full border border-emerald-500/40 font-mono text-sm text-emerald-700"
                   >
                     {s.n}
                   </span>
-                  <h3 className="mt-4 font-semibold text-zinc-50">{s.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-zinc-300">{s.body}</p>
+                  <h3 className="mt-4 font-semibold text-zinc-900">{s.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-zinc-700">{s.body}</p>
                 </li>
               ))}
             </ol>
@@ -114,16 +114,16 @@ export default function Home() {
         </section>
 
         {/* Why */}
-        <section aria-labelledby="why" className="border-t border-zinc-800 px-4 py-16 sm:px-6">
+        <section aria-labelledby="why" className="border-t border-zinc-200 px-4 py-16 sm:px-6">
           <div className="mx-auto max-w-6xl">
-            <h2 id="why" className="text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
+            <h2 id="why" className="text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
               One Solana wallet. An account on every chain.
             </h2>
             <ul className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2">
               {POINTS.map((p) => (
                 <li key={p.title}>
-                  <h3 className="font-semibold text-zinc-50">{p.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-zinc-300">{p.body}</p>
+                  <h3 className="font-semibold text-zinc-900">{p.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-zinc-700">{p.body}</p>
                 </li>
               ))}
             </ul>
@@ -131,25 +131,25 @@ export default function Home() {
         </section>
 
         {/* Proof */}
-        <section aria-labelledby="proof" className="border-t border-zinc-800 px-4 py-16 sm:px-6">
+        <section aria-labelledby="proof" className="border-t border-zinc-200 px-4 py-16 sm:px-6">
           <div className="mx-auto max-w-6xl">
-            <h2 id="proof" className="text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
+            <h2 id="proof" className="text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
               It runs today, on testnet
             </h2>
-            <p className="mt-3 max-w-2xl text-zinc-300">
+            <p className="mt-3 max-w-2xl text-zinc-700">
               Every step is a public transaction. These come from one run of the demo, end to end in about 10
               seconds.
             </p>
-            <dl className="mt-8 divide-y divide-zinc-800 rounded-xl border border-zinc-800 bg-zinc-900/60">
+            <dl className="mt-8 divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-zinc-50">
               {[
                 { k: "Alpenglow certificate verified on Base Sepolia", href: basescan("tx", PROOF.certificateTx), v: short(PROOF.certificateTx) },
                 { k: "Aave deposit from the SODA account", href: basescan("tx", PROOF.depositTx), v: short(PROOF.depositTx) },
                 { k: "Light client contract", href: basescan("address", PROOF.lightClient), v: short(PROOF.lightClient) },
               ].map((row) => (
                 <div key={row.k} className="flex flex-col gap-1 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                  <dt className="text-sm text-zinc-300">{row.k}</dt>
+                  <dt className="text-sm text-zinc-700">{row.k}</dt>
                   <dd>
-                    <a href={row.href} target="_blank" rel="noreferrer" className={`rounded font-mono text-sm text-emerald-300 hover:underline ${focus}`}>
+                    <a href={row.href} target="_blank" rel="noreferrer" className={`rounded font-mono text-sm text-emerald-700 hover:underline ${focus}`}>
                       {row.v} <span aria-hidden="true">↗</span>
                     </a>
                   </dd>
@@ -160,26 +160,26 @@ export default function Home() {
         </section>
 
         {/* Developers */}
-        <section aria-labelledby="dev" className="border-t border-zinc-800 px-4 py-16 sm:px-6">
+        <section aria-labelledby="dev" className="border-t border-zinc-200 px-4 py-16 sm:px-6">
           <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-2 lg:items-center">
             <div className="min-w-0">
-              <h2 id="dev" className="text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
+              <h2 id="dev" className="text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
                 Build on our Alpenglow test network
               </h2>
-              <p className="mt-3 text-zinc-300">
+              <p className="mt-3 text-zinc-700">
                 The network behind the demo is public. Point any Solana tool at it, and take test SOL from its
                 faucet. It is a test chain and it can be reset, so keep nothing of value on it.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <a href={GITHUB_URL} target="_blank" rel="noreferrer" className={`inline-flex min-h-11 items-center rounded-lg border border-zinc-700 px-4 text-sm font-semibold text-zinc-100 transition-colors hover:border-zinc-500 ${focus}`}>
+                <a href={GITHUB_URL} target="_blank" rel="noreferrer" className={`inline-flex min-h-11 items-center rounded-lg border border-zinc-300 px-4 text-sm font-semibold text-zinc-900 transition-colors hover:border-zinc-400 ${focus}`}>
                   Source on GitHub <span aria-hidden="true">&nbsp;↗</span>
                 </a>
-                <a href={RESEARCH_URL} target="_blank" rel="noreferrer" className={`inline-flex min-h-11 items-center rounded-lg border border-zinc-700 px-4 text-sm font-semibold text-zinc-100 transition-colors hover:border-zinc-500 ${focus}`}>
+                <a href={RESEARCH_URL} target="_blank" rel="noreferrer" className={`inline-flex min-h-11 items-center rounded-lg border border-zinc-300 px-4 text-sm font-semibold text-zinc-900 transition-colors hover:border-zinc-400 ${focus}`}>
                   Research <span aria-hidden="true">&nbsp;↗</span>
                 </a>
               </div>
             </div>
-            <pre className="min-w-0 overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900 p-5 font-mono text-sm leading-7 text-zinc-200">
+            <pre className="min-w-0 overflow-x-auto rounded-xl border border-zinc-200 bg-zinc-50 p-5 font-mono text-sm leading-7 text-zinc-800">
               <code>
                 <span className="text-zinc-500"># public RPC, HTTP and WebSocket</span>
                 {"\n"}solana config set --url {RPC_URL}
@@ -191,12 +191,12 @@ export default function Home() {
         </section>
 
         {/* Status */}
-        <section aria-labelledby="status" className="border-t border-zinc-800 px-4 py-12 sm:px-6">
+        <section aria-labelledby="status" className="border-t border-zinc-200 px-4 py-12 sm:px-6">
           <div className="mx-auto max-w-6xl">
-            <h2 id="status" className="text-sm font-semibold uppercase tracking-wide text-zinc-400">
+            <h2 id="status" className="text-sm font-semibold uppercase tracking-wide text-zinc-600">
               Status
             </h2>
-            <p className="mt-3 max-w-3xl text-sm leading-6 text-zinc-300">
+            <p className="mt-3 max-w-3xl text-sm leading-6 text-zinc-700">
               Testnet only, and not audited. The finality certificate is real and checked on-chain. Two steps are
               still trusted in the prototype: an admin loads the validator set, and our relayer attests that the
               approval is in the block. Replacing both with proofs is the work we are doing next.
@@ -205,8 +205,8 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-zinc-800 px-4 py-8 sm:px-6">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 text-sm text-zinc-400">
+      <footer className="border-t border-zinc-200 px-4 py-8 sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 text-sm text-zinc-600">
           <span>© 2026 SODA Labs</span>
           <nav aria-label="Footer" className="flex flex-wrap gap-1">
             {[
@@ -216,11 +216,11 @@ export default function Home() {
               { label: "X", href: X_URL, external: true },
             ].map((l) =>
               l.external ? (
-                <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className={`inline-flex min-h-10 items-center rounded px-2 hover:text-zinc-100 ${focus}`}>
+                <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className={`inline-flex min-h-10 items-center rounded px-2 hover:text-zinc-900 ${focus}`}>
                   {l.label}
                 </a>
               ) : (
-                <Link key={l.label} href={l.href} className={`inline-flex min-h-10 items-center rounded px-2 hover:text-zinc-100 ${focus}`}>
+                <Link key={l.label} href={l.href} className={`inline-flex min-h-10 items-center rounded px-2 hover:text-zinc-900 ${focus}`}>
                   {l.label}
                 </Link>
               ),

@@ -155,7 +155,7 @@ function TxRow({ label, tx }: { label: string; tx: EvmTxReport }) {
       <Stat k="Calldata" v={`${fmt(tx.calldataBytes)} bytes`} />
       <Stat k="Time on Base" v={secs(tx.ms)} />
       <Stat k="Testnet fee" v={`${eth(tx.feeWei, 8)} ETH`} />
-      <a className="col-span-full mt-1 font-mono text-xs text-emerald-300 hover:underline" href={baseTx(tx.hash)} target="_blank" rel="noreferrer">
+      <a className="col-span-full mt-1 font-mono text-xs text-emerald-700 hover:underline" href={baseTx(tx.hash)} target="_blank" rel="noreferrer">
         {label}: {short(tx.hash, 10)} ↗
       </a>
     </div>
@@ -166,7 +166,7 @@ function Stat({ k, v, strong }: { k: string; v: string; strong?: boolean }) {
   return (
     <div>
       <div className="text-xs text-zinc-500">{k}</div>
-      <div className={["font-mono", strong ? "text-lg text-emerald-200" : "text-zinc-200"].join(" ")}>{v}</div>
+      <div className={["font-mono", strong ? "text-lg text-emerald-800" : "text-zinc-800"].join(" ")}>{v}</div>
     </div>
   );
 }
@@ -329,7 +329,7 @@ export default function AlpenglowPage() {
   const localUp = local != null && !("error" in local);
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
+    <div className="min-h-screen bg-white text-zinc-900">
       <SiteHeader current="demo" />
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
@@ -340,13 +340,13 @@ export default function AlpenglowPage() {
                   (simulated certificate) stays in the code; set `net` to "devnet"
                   to bring it back. Only a down node is worth a line here. */}
               {!ALPENGLOW_COMING_SOON && local && !localUp ? (
-                <div className="mb-3 text-xs text-rose-300">
+                <div className="mb-3 text-xs text-rose-700">
                   ● Our Alpenglow test network ({LOCAL_RPC}) is not reachable right now. Please try again in a few
                   minutes.
                 </div>
               ) : null}
               <h1 className="text-3xl font-semibold tracking-tight">SODA with Alpenglow</h1>
-              <p className="mt-3 text-zinc-400">
+              <p className="mt-3 text-zinc-600">
                 Your Solana wallet approves an action on Solana. A light client on Base checks Solana&apos;s own
                 finality certificate. Then your SODA smart account on Base does the action. No signing committee
                 holds a key. The only extra trust is Solana&apos;s validators, the same ones that secure Solana.
@@ -354,9 +354,9 @@ export default function AlpenglowPage() {
             </div>
 
             {ALPENGLOW_COMING_SOON ? (
-              <div className="rounded-xl border border-zinc-800 bg-zinc-900 px-6 py-8 text-center">
-                <div className="text-2xl font-semibold text-zinc-100">Coming soon</div>
-                <p className="mx-auto mt-2 max-w-md text-sm text-zinc-400">
+              <div className="rounded-xl border border-zinc-200 bg-zinc-50 px-6 py-8 text-center">
+                <div className="text-2xl font-semibold text-zinc-900">Coming soon</div>
+                <p className="mx-auto mt-2 max-w-md text-sm text-zinc-600">
                   We are building the Alpenglow light client for real use. The interactive demo returns when it is
                   ready.
                 </p>
@@ -364,7 +364,7 @@ export default function AlpenglowPage() {
             ) : (
             <>
             {error ? (
-              <div className="rounded-lg border border-rose-900 bg-rose-950/40 px-4 py-3 text-sm text-rose-200">
+              <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
                 {error}
               </div>
             ) : null}
@@ -372,7 +372,7 @@ export default function AlpenglowPage() {
             <StepCard n={1} title="Choose the owner (a Solana key)" state={stepState(1)}>
               <div className="flex flex-wrap items-center gap-3">
                 {useDemo ? (
-                  <span className="text-sm text-zinc-400">Demo key (opened with ?demo)</span>
+                  <span className="text-sm text-zinc-600">Demo key (opened with ?demo)</span>
                 ) : (
                   <WalletMultiButton />
                 )}
@@ -383,12 +383,12 @@ export default function AlpenglowPage() {
                   : "Phantom must be on Solana Devnet (Settings → Developer settings → Testnet mode) and hold a little devnet SOL for the fee (about 0.000005 SOL)."}
               </p>
               {owner && state ? (
-                <div className="mt-4 grid gap-3 rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 text-sm sm:grid-cols-2">
+                <div className="mt-4 grid gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-sm sm:grid-cols-2">
                   <Stat k="Owner (Solana)" v={short(owner)} />
                   <Stat k={isLocal ? "Local SOL" : "Devnet SOL"} v={airdropping ? "airdropping…" : devnetSol == null ? "…" : devnetSol.toFixed(4)} />
                   <div className="sm:col-span-2">
                     <div className="text-xs text-zinc-500">SODA account on Base Sepolia (CREATE2 from the owner)</div>
-                    <a className="font-mono text-emerald-300 hover:underline" href={baseAddr(state.account)} target="_blank" rel="noreferrer">
+                    <a className="font-mono text-emerald-700 hover:underline" href={baseAddr(state.account)} target="_blank" rel="noreferrer">
                       {state.account} ↗
                     </a>
                   </div>
@@ -399,7 +399,7 @@ export default function AlpenglowPage() {
             </StepCard>
 
             <StepCard n={2} title="Deposit ETH into Aave V3" state={stepState(2)}>
-              <p className="text-sm text-zinc-400">
+              <p className="text-sm text-zinc-600">
                 Supply 0.0001 ETH to Aave V3 from your SODA account on Base Sepolia. You sign once, on Solana.
                 Nobody signs anything on Base.
               </p>
@@ -413,7 +413,7 @@ export default function AlpenglowPage() {
                     onClick={() => setNonSigners(n)}
                     className={[
                       "rounded-md border px-3 py-1 font-mono",
-                      nonSigners === n ? "border-emerald-600 bg-emerald-950/50 text-emerald-200" : "border-zinc-700 text-zinc-400",
+                      nonSigners === n ? "border-emerald-500 bg-emerald-50 text-emerald-800" : "border-zinc-300 text-zinc-600",
                     ].join(" ")}
                   >
                     {n}
@@ -424,7 +424,7 @@ export default function AlpenglowPage() {
               <button
                 disabled={!owner || busy || (isLocal && !localUp)}
                 onClick={() => void run()}
-                className="mt-4 w-full rounded-2xl bg-emerald-500 px-6 py-4 text-base font-semibold text-emerald-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-zinc-700 disabled:text-zinc-500"
+                className="mt-4 w-full rounded-2xl bg-emerald-500 px-6 py-4 text-base font-semibold text-emerald-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-400"
               >
                 {busy
                   ? `${PHASE_LABEL[phase]} ${secs(elapsed)}`
@@ -438,12 +438,12 @@ export default function AlpenglowPage() {
                     e.preventDefault();
                     setHowOpen((v) => !v);
                   }}
-                  className="cursor-pointer list-none text-[11px] uppercase tracking-wider text-zinc-500 transition hover:text-zinc-300"
+                  className="cursor-pointer list-none text-[11px] uppercase tracking-wider text-zinc-500 transition hover:text-zinc-700"
                 >
                   <span className="inline-block w-3 transition group-open:rotate-90">›</span>
                   What this click does
                 </summary>
-                <div className="mt-3 space-y-3 text-sm text-zinc-400">
+                <div className="mt-3 space-y-3 text-sm text-zinc-600">
                   <ol className="list-decimal space-y-1 pl-5">
                     <li>
                       You sign one Solana transaction: an action request for another chain. It names the exact
@@ -460,7 +460,7 @@ export default function AlpenglowPage() {
                   </p>
                   <div>
                     <div className="text-[11px] uppercase tracking-wider text-zinc-500">Your signed action request</div>
-                    <div className="mt-1 break-all rounded-lg border border-zinc-800 bg-zinc-950/60 p-3 font-mono text-[11px] text-zinc-300">
+                    <div className="mt-1 break-all rounded-lg border border-zinc-200 bg-zinc-50 p-3 font-mono text-[11px] text-zinc-700">
                       {prep?.memo ?? "Appears here after you click."}
                     </div>
                   </div>
@@ -469,18 +469,18 @@ export default function AlpenglowPage() {
               {prep?.funding ? (
                 <p className="mt-2 text-xs text-zinc-500">
                   The relayer first sent the account 0.0005 ETH for deposits:{" "}
-                  <a className="text-emerald-300 hover:underline" href={baseTx(prep.funding.hash)} target="_blank" rel="noreferrer">
+                  <a className="text-emerald-700 hover:underline" href={baseTx(prep.funding.hash)} target="_blank" rel="noreferrer">
                     {short(prep.funding.hash)} ↗
                   </a>
                 </p>
               ) : null}
               {phase !== "idle" || approvalSig ? (
-                <div className="mt-4 grid grid-cols-3 gap-3 rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
+                <div className="mt-4 grid grid-cols-3 gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-4">
                   <Stat k="Processed" v={finality.processed != null ? secs(finality.processed) : "…"} />
                   <Stat k="Confirmed" v={finality.confirmed != null ? secs(finality.confirmed) : finality.finalized != null ? "same as final" : "…"} />
                   <Stat k="Finalized" v={finality.finalized != null ? secs(finality.finalized) : "…"} strong />
                   {approvalSig ? (
-                    <a className="col-span-3 font-mono text-xs text-emerald-300 hover:underline" href={solTx(approvalSig, net)} target="_blank" rel="noreferrer">
+                    <a className="col-span-3 font-mono text-xs text-emerald-700 hover:underline" href={solTx(approvalSig, net)} target="_blank" rel="noreferrer">
                       Your signed transaction on {netLabel}: {short(approvalSig, 10)} ↗
                     </a>
                   ) : null}
@@ -494,21 +494,21 @@ export default function AlpenglowPage() {
               state={stepState(3)}
             >
               {isLocal ? (
-                <p className="text-sm text-zinc-400">
+                <p className="text-sm text-zinc-600">
                   Our node&apos;s next block footer carries the finality certificate for your block. The relayer sends
                   it unchanged to <span className="font-mono">AlpenglowLightClient</span>, which rebuilds Agave&apos;s
                   signed bytes, reads the signer bitmap, checks the stake rule (80% fast, 60% slow) and checks the
                   BLS12-381 signature.
                 </p>
               ) : (
-                <p className="text-sm text-zinc-400">
+                <p className="text-sm text-zinc-600">
                   The relayer sends the block&apos;s finality certificate to <span className="font-mono">SolanaLightClient</span>.
                   The contract subtracts the validators that did not sign, checks the stake is at least{" "}
                   {ALPENGLOW.thresholdPct}%, and checks one BLS12-381 pairing.
                 </p>
               )}
               {cert ? (
-                <div className="mt-4 space-y-3 rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
+                <div className="mt-4 space-y-3 rounded-xl border border-zinc-200 bg-zinc-50 p-4">
                   <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                     <Stat k="Solana slot" v={fmt(cert.slot)} />
                     <Stat k={cert.real ? "Block ID" : "Blockhash"} v={cert.real ? short(cert.blockId, 6) : short(cert.blockhash, 4)} />
@@ -516,10 +516,10 @@ export default function AlpenglowPage() {
                     <Stat k={cert.real ? "Validators" : "Not signing"} v={cert.real ? fmt(cert.validators) : `${cert.nonSigners} / ${fmt(cert.validators)}`} />
                   </div>
                   {cert.real ? (
-                    <div className="space-y-1 rounded-lg border border-zinc-800 p-3 font-mono text-xs text-zinc-400">
+                    <div className="space-y-1 rounded-lg border border-zinc-200 p-3 font-mono text-xs text-zinc-600">
                       <div>
                         <span className="text-zinc-500">finality </span>
-                        <span className="text-zinc-200">{cert.real.kind}</span>
+                        <span className="text-zinc-800">{cert.real.kind}</span>
                       </div>
                       <div className="break-all">
                         <span className="text-zinc-500">signed bytes </span>
@@ -538,8 +538,8 @@ export default function AlpenglowPage() {
                   ) : null}
                   <TxRow label="Certificate tx" tx={cert.tx} />
                   {cert.real ? (
-                    <div className="rounded-lg border border-amber-800/60 bg-amber-950/20 p-3">
-                      <div className="mb-2 text-xs text-amber-200">
+                    <div className="rounded-lg border border-amber-300 bg-amber-50 p-3">
+                      <div className="mb-2 text-xs text-amber-800">
                         Not proved: the attester says your action request is in this block. The inclusion proof does not
                         exist yet.
                       </div>
@@ -551,12 +551,12 @@ export default function AlpenglowPage() {
             </StepCard>
 
             <StepCard n={4} title="The SODA account deposits into Aave V3" state={stepState(4)}>
-              <p className="text-sm text-zinc-400">
+              <p className="text-sm text-zinc-600">
                 The account checks that your action request is inside the certified block, checks the nonce and deadline,
                 then calls Aave. The relayer pays gas but cannot change the action.
               </p>
               {exec ? (
-                <div className="mt-4 space-y-3 rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
+                <div className="mt-4 space-y-3 rounded-xl border border-zinc-200 bg-zinc-50 p-4">
                   <div className="grid grid-cols-2 gap-3 text-sm">
                     <Stat k="Account" v={exec.deployedNow ? "deployed in this tx" : "already deployed"} />
                     <Stat k="aWETH held" v={eth(exec.aWethWei)} />
@@ -565,8 +565,8 @@ export default function AlpenglowPage() {
                 </div>
               ) : null}
               {exec && cert ? (
-                <div className="mt-4 space-y-4 rounded-2xl border border-emerald-800 bg-emerald-950/30 p-6">
-                  <div className="text-xs uppercase tracking-wider text-emerald-400">Done · verify on Base Sepolia</div>
+                <div className="mt-4 space-y-4 rounded-2xl border border-emerald-300 bg-emerald-50 p-6">
+                  <div className="text-xs uppercase tracking-wider text-emerald-600">Done · verify on Base Sepolia</div>
                   <div className="grid gap-6 sm:grid-cols-2">
                     {(
                       [
@@ -575,7 +575,7 @@ export default function AlpenglowPage() {
                       ] as const
                     ).map(([label, hash]) => (
                       <div key={hash} className="min-w-0 space-y-2">
-                        <div className="text-xs uppercase tracking-wider text-emerald-300/70">{label}</div>
+                        <div className="text-xs uppercase tracking-wider text-emerald-700/80">{label}</div>
                         <div className="rounded-lg bg-white p-3">
                           <QRCodeSVG value={baseTx(hash)} size={160} bgColor="#ffffff" fgColor="#000000" level="M" className="mx-auto block" />
                         </div>
@@ -583,19 +583,19 @@ export default function AlpenglowPage() {
                           href={baseTx(hash)}
                           target="_blank"
                           rel="noreferrer"
-                          className="block break-all font-mono text-xs text-emerald-200 underline hover:text-emerald-100"
+                          className="block break-all font-mono text-xs text-emerald-800 underline hover:text-emerald-900"
                         >
                           {hash}
                         </a>
                       </div>
                     ))}
                   </div>
-                  <div className="grid grid-cols-1 gap-1 border-t border-emerald-900/50 pt-3 font-mono text-xs text-emerald-300/70 sm:grid-cols-[auto_1fr] sm:gap-x-4">
-                    <span className="text-emerald-300/50">from</span>
+                  <div className="grid grid-cols-1 gap-1 border-t border-emerald-200 pt-3 font-mono text-xs text-emerald-700/80 sm:grid-cols-[auto_1fr] sm:gap-x-4">
+                    <span className="text-emerald-700/60">from</span>
                     <span className="break-all">{exec.account} (SODA account of your Solana key)</span>
-                    <span className="text-emerald-300/50">action</span>
+                    <span className="text-emerald-700/60">action</span>
                     <span>deposit 0.0001 ETH into Aave V3</span>
-                    <span className="text-emerald-300/50">proof</span>
+                    <span className="text-emerald-700/60">proof</span>
                     <span className="break-all">real Alpenglow certificate for slot {fmt(cert.slot)}</span>
                   </div>
                 </div>

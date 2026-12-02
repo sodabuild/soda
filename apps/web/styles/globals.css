@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
-/* Every page is dark (zinc-950). The root and body use the same colour, so
-   scrolling past the top or bottom never shows a white strip. */
+/* Every page is light (white). The root and body use the same colour, so
+   scrolling past the top or bottom never shows a different strip. */
 :root {
-  --background: #09090b;
-  --foreground: #ededed;
-  color-scheme: dark;
+  --background: #ffffff;
+  --foreground: #18181b;
+  color-scheme: light;
 }
 
 @theme inline {
