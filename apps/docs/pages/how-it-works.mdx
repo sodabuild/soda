@@ -1,0 +1,84 @@
+---
+title: How it works
+description: The approval on Solana, the Alpenglow finality certificate, the light client on the destination chain, and the SODA account.
+---
+
+# How it works
+
+One action goes through four parts.
+
+```
+Solana                         Destination chain (Base)
+──────                         ────────────────────────
+1. Owner signs an approval ──► 3. Light client checks the certificate
+2. Validators finalize the       and records the block as final
+   block (BLS certificate)  ──► 4. SODA account runs the approved call
+```
+
+## 1. The approval
+
+The owner signs one ordinary Solana transaction. Its Memo instruction names
+the action completely, so anyone can read it on an explorer:
+
+```text
+SODA cross-chain action v1|action=aave-v3-deposit|chain=84532|account=0x…|target=0x…|value=100000000000000|data=0x…|nonce=0|deadline=…
+```
+
+The owner is the transaction's signer. Solana's leaders check every signature
+before a transaction enters a block, so a finalized block that contains this
+transaction shows that the owner approved exactly these fields. Nothing moves
+on Solana. The fields are in [Approval format](/reference/approval).
+
+## 2. Finality: the Alpenglow certificate
+
+Alpenglow's consensus, Votor, finalizes each block with a certificate: one
+BLS12-381 aggregate signature, plus a bitmap of which validators signed.
+
+| Path | Rule |
+|---|---|
+| Fast | One notarize certificate from validators with at least 80% of the stake |
+| Slow | A finalize certificate and a notarize certificate, each from at least 60% of the stake |
+
+The validators sign a short message: the vote type, the slot, the block id
+(notarize only) and the cluster's shred version. The certificate for a block
+is published in the footer of a later block. Our relayer reads it from the
+node's Yellowstone gRPC stream.
+
+## 3. The light client
+
+`AlpenglowLightClient` is a contract on the destination chain. It stores the
+validator set in the bitmap's order (stake descending, then BLS key
+ascending) and checks a certificate the same way Solana's validators do:
+
+1. It rebuilds the exact bytes the validators signed.
+2. It reads the signer bitmap and adds up the signers' stake against the rule above.
+3. It adds the signers' public keys and runs one pairing check with the
+   EIP-2537 BLS12-381 precompiles.
+
+If every check passes, it records the block as final. A real certificate from
+our test network costs about 338,381 gas to check.
+
+## 4. The SODA account
+
+Each Solana owner has one `SodaAccount` per destination chain, at an address
+known in advance (CREATE2 from the owner's Solana public key). No private key
+exists for it. Only `execute` moves funds, and it requires all of these:
+
+1. The nonce is the account's next nonce, and the deadline has not passed.
+2. The block is final on the light client.
+3. The approval leaf is under the approvals root recorded for that block:
+
+```solidity
+leaf = keccak256(abi.encodePacked(
+    block.chainid, address(this), owner, target, value, keccak256(data), nonce, deadline))
+```
+
+The account recomputes the leaf from the call it is asked to run, so it runs
+exactly what Solana finalized. The first action deploys the account in the
+same transaction (`deployAndExecute`).
+
+## What is not proven yet
+
+Two steps are done by named keys in the prototype: an admin loads the
+validator set, and our relayer attests that the approval is in the block. See
+[Trust model and status](/trust-model).

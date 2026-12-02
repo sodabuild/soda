@@ -1,4 +1,5 @@
 export default {
-  'soda-program': 'soda program',
-  'soda-sdk': '@soda-sdk/core (TypeScript)',
+  contracts: 'Contracts',
+  approval: 'Approval format',
+  rpc: 'Public RPC',
 }

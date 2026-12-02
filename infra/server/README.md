@@ -6,6 +6,8 @@ ports, secrets in `.env`).
 
 ```
 sodalabs.org, www  -> Cloudflare -> soda-tunnel -> Traefik -> soda-web  (3000)
+docs.soda.build    -> Cloudflare -> soda-tunnel -> Traefik -> soda-docs (3001)
+soda.build, www    -> redirect to sodalabs.org (Traefik)
 rpc.soda.build     -> Cloudflare -> soda-tunnel -> Traefik -> soda-alpenglow-node (8899 HTTP, 8900 WebSocket)
 rpc.sodalabs.org   (same node, kept so older links keep working)
 ```
@@ -14,6 +16,7 @@ rpc.sodalabs.org   (same node, kept so older links keep working)
 |---|---|
 | `soda-alpenglow-node` | `solana-test-validator --alpenglow` (Agave 4.3.2) with the Yellowstone gRPC plugin v16.1.5. Public JSON RPC and WebSocket at `rpc.soda.build` (also `rpc.sodalabs.org`). gRPC (10000) is not routed. |
 | `soda-web` | The Next.js site (`apps/web`). It reads the node directly: `http://node:8899` and gRPC `node:10000`. |
+| `soda-docs` | The documentation site (`apps/docs`) at `docs.soda.build`. |
 | `soda-tunnel` | `cloudflared` for the tunnel `soda-labs` in the Cloudflare account that owns `sodalabs.org`. Derek's own tunnel is not used. |
 
 ## Public RPC limits
@@ -44,39 +47,47 @@ each container, because images and logs are on the server's main disk.
 
 | Item | Path |
 |---|---|
-| Project | `/srv/projects/soda` (this folder, plus `src/`) |
-| Web source | `/srv/projects/soda/src` (a copy of 5 repo paths, see below) |
+| Project | `/srv/projects/soda`, a git clone of `sodabuild/soda` (public, no credentials). Compose runs from `infra/server/` inside it, with the fixed project name `soda`. |
 | Ledger | `/mnt/Storage1/app-data/soda/alpenglow-ledger`, owned by UID 10001 (`sol` in the node image) |
-| Secrets | `.env` (mode 600), `tunnel/credentials.json` (mode 600) |
+| Secrets | `infra/server/.env` (mode 600), `infra/server/tunnel/credentials.json` (mode 600). Git ignores them, and `git reset --hard` does not touch ignored files. |
+| Deploy state and log | `/mnt/Storage1/app-data/soda/deploy/` (`last-commit`, `deploy.log`) |
 
-## Deploy or update
+## Deploy: automatic on every push to main
 
-Run on the Mac, from the repo root:
+A cron job on the server runs `deploy.sh` every minute:
 
-1. Copy this folder and the web source:
-   ```bash
-   rsync -a --exclude .env --exclude src --exclude tunnel/credentials.json --exclude tunnel/config.yml \
-     infra/server/ dereks-server-remote:/srv/projects/soda/
-   rsync -a --delete -R --exclude node_modules --exclude .next --exclude '.env*' \
-     ./pnpm-workspace.yaml ./package.json ./pnpm-lock.yaml ./apps/web ./packages/soda-sdk \
-     dereks-server-remote:/srv/projects/soda/src/
-   ```
+1. `git fetch`. If `origin/main` has a commit that was not deployed yet, `git reset --hard` to it.
+2. Rebuild `tunnel/config.yml` from the example, keeping the tunnel id. Restart the tunnel only if it changed.
+3. `docker compose up -d --build --remove-orphans`. Docker rebuilds only what changed. If the build fails, the old containers keep running.
+4. Wait until every container with a health check is healthy, then remove the SODA images the rebuild replaced.
 
-Run on the server, in `/srv/projects/soda`:
+Each commit is tried once. A failed commit is logged and not retried; the
+next push tries again. Nothing on GitHub has access to the server: the
+server pulls a public repository.
 
-2. Validate, build, and start:
-   ```bash
-   docker compose config --quiet
-   docker compose up -d --build
-   docker compose ps
-   ```
-3. Test through Traefik:
-   ```bash
-   curl -s -o /dev/null -w '%{http_code}\n' -H 'Host: sodalabs.org' http://127.0.0.1:8080/
-   curl -s -H 'Host: sodalabs.org' http://127.0.0.1:8080/api/alpenglow/local-status
-   ```
+The cron line (user `derek2403`, `crontab -l`):
 
-First time only: copy `.env.example` to `.env` (mode 600) and fill it; make
+```
+* * * * * flock -n /tmp/soda-deploy.lock /srv/projects/soda/infra/server/deploy.sh
+```
+
+Useful commands on the server:
+
+```bash
+tail -f /mnt/Storage1/app-data/soda/deploy/deploy.log   # watch a deploy
+cat /mnt/Storage1/app-data/soda/deploy/last-commit      # "<sha> ok" or "<sha> failed"
+/srv/projects/soda/infra/server/deploy.sh --force        # redeploy the current main now
+cd /srv/projects/soda/infra/server && docker compose ps
+```
+
+Test through Traefik:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' -H 'Host: sodalabs.org' http://127.0.0.1:8080/
+curl -s -H 'Host: sodalabs.org' http://127.0.0.1:8080/api/alpenglow/local-status
+```
+
+First time only: `git clone https://github.com/sodabuild/soda /srv/projects/soda`; in `infra/server/`, copy `.env.example` to `.env` (mode 600) and fill it; make
 the ledger folder and give it to UID 10001; create the tunnel with
 `cloudflared tunnel create soda-labs` and copy its credentials to
 `tunnel/credentials.json` (mode 600); make `tunnel/config.yml` from the
@@ -88,6 +99,7 @@ example; and point the hostnames at it with
 ## Start a new chain
 
 ```bash
+cd /srv/projects/soda/infra/server
 docker compose stop node web
 docker run --rm --user root -v /mnt/Storage1/app-data/soda:/d --entrypoint sh \
   soda-alpenglow-node:agave-4.3.2 -c 'mv /d/alpenglow-ledger /d/alpenglow-ledger-old-$(date +%F) && mkdir /d/alpenglow-ledger && chown 10001:10001 /d/alpenglow-ledger'

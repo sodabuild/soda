@@ -1,153 +1,47 @@
 ---
 title: Introduction
+description: SODA makes Solana the control layer for other blockchains. Approve on Solana; a light client checks Solana's Alpenglow finality; your account on the other chain acts.
 ---
 
-import { Callout, Cards, Steps } from 'nextra/components'
-import CopyPrompt from '../components/CopyPrompt'
+# SODA
 
-# SODA: Solana-Owned Derived Authority
+SODA makes Solana the control layer for other blockchains.
 
-<CopyPrompt prompt="Give me a quickstart for SODA: explain what it is, install @soda-sdk/core, and show me a 10-line example that derives a Sepolia address from a Solana PDA." />
+A Solana wallet or program approves an action on Solana. A light client on the
+destination chain checks Solana's own Alpenglow finality certificate. Then the
+owner's SODA account on that chain runs exactly the approved call, and nothing
+else.
 
-> **Solana-Owned Derived Authority.**
-> A Solana program just spent a Bitcoin UTXO. No wrapped tokens. No bridge. No custodian.
+The experience we build toward: keep your SOL and USDC on Solana, sign one
+transaction in Phantom, and your own account on Base lends on Aave. You do not
+install a second wallet, hold ETH, or switch networks. SODA gives the
+authority over that account; moving funds still uses an existing bridge.
 
-SODA is an Anchor program plus an off-chain MPC committee that exposes cross-chain
-signing as a **CPI primitive**. Any Solana program calls one instruction and
-receives a valid `secp256k1` signature on Ethereum, Base, Sui, Bitcoin, or any
-other chain that verifies ECDSA. The foreign-chain address is deterministically
-derived from the caller's `(program_id, seeds)`, so a Solana PDA literally owns
-the UTXO. Sui is the live proof that this is not an EVM trick: a non-EVM chain
-with a different address rule, transaction encoding and hash, reached with the
-same key because it accepts secp256k1 natively.
+## What runs today
 
-```rust
-soda::request_signature(
-    derivation_path,   // arbitrary per-request path
-    payload_hash,      // 32-byte message to sign
-    target_chain,      // BTC, ETH, any ECDSA chain
-)
-```
+The live demo runs on testnet: [sodalabs.org/alpenglow](https://sodalabs.org/alpenglow).
 
-<Callout type="info">
-  v0 is live on Solana devnet with Ethereum Sepolia and Base Sepolia, and the
-  same pipeline has moved SUI on Sui testnet. Run `./scripts/demo.sh` from the repo
-  to produce a real Sepolia transaction signed by a Solana program, or
-  `DEMO_CHAIN=sui-testnet ./scripts/demo.sh` for a Sui transfer from the same
-  wallet's Sui address (the `sui_demo` caller's devnet deploy is pending;
-  `scripts/demo.sh` deploys it wherever it is missing).
-</Callout>
+| Step | Where | State |
+|---|---|---|
+| Approve | Our Alpenglow test network ([`rpc.soda.build`](/reference/rpc)) | Real: a Phantom-signed Solana transaction |
+| Finalize | Our Alpenglow test network | Real: the validators' BLS finality certificate from the block footer |
+| Check finality | `AlpenglowLightClient` on Base Sepolia | Real: the certificate is verified on-chain |
+| Check the approval is in the block | `AlpenglowLightClient` on Base Sepolia | **Attested** by our relayer key, not proven yet |
+| Validator set | `AlpenglowLightClient` on Base Sepolia | **Loaded by an admin**, not proven yet |
+| Act | `SodaAccount` on Base Sepolia | Real: an Aave V3 deposit |
 
-<Callout type="warning">
-  **Do not put real funds on a SODA-derived address.** Even in v0.5, the
-  signing committee is two nodes both controlled by the same operator and
-  shares ship as plaintext JSON. Use Sepolia / devnet only with throwaway
-  amounts. The full v1 trust model (t-of-n MPC + restaking-bonded
-  operators) is deferred — see [Concepts → Signing committee](/concepts/committee).
-</Callout>
+One demo run takes about 10 seconds end to end. See
+[Trust model and status](/trust-model) for exactly what is still trusted.
 
-<Callout type="default">
-  **Live on AWS (2026-05-11):** real Lindell '17 2-of-2 MPC ECDSA running
-  across three EC2 instances in us-east-1. Two `mpc-node` peers hold the
-  additive shares; an `mpc-coordinator` at
-  [`http://32.198.7.34:8000`](http://32.198.7.34:8000/health) drives the
-  4-message protocol. Neither node sees the joint secret. The on-chain
-  `Committee.group_pk` is migrated to the AWS joint key, so the same
-  `./scripts/demo.sh` now signs through MPC end-to-end. See
-  [Architecture](/architecture#v05-real-lindell-17-2-of-2-mpc-ecdsa)
-  and the [MPC protocol walkthrough](/concepts/mpc-protocol).
-</Callout>
+## Read next
 
-## 🚀 Try the live demo
+1. [Quickstart](/quickstart): try the demo and use the public RPC.
+2. [How it works](/how-it-works): the approval, the certificate, the light client and the account.
+3. [Reference](/reference/contracts): contract addresses and functions.
 
-Connect Phantom on devnet and trigger a real Sepolia transaction signed by
-the AWS MPC committee — in your browser. No clone, no setup, no keys.
+## Not covered here
 
-<Cards>
-  <Cards.Card
-    title="Open the live demo ↗"
-    href="https://frontier-web-five.vercel.app"
-  >
-    Phantom → click Sign & Send → real Sepolia tx via 2-of-2 MPC on AWS.
-    Verify on Etherscan and Helius XRAY (QR codes provided).
-  </Cards.Card>
-</Cards>
-
-## Install the SDK
-
-The TypeScript SDK is published on npm as
-[`@soda-sdk/core`](https://www.npmjs.com/package/@soda-sdk/core).
-Pull it into any Node / Next / Vite project:
-
-```bash
-pnpm add @soda-sdk/core
-# or
-npm install @soda-sdk/core
-```
-
-A four-line example to derive your Solana PDA's Sepolia address:
-
-```ts
-import { deriveEthAddress, ETH_SEPOLIA_CHAIN_TAG } from '@soda-sdk/core'
-import { PublicKey } from '@solana/web3.js'
-
-const { ethAddress } = deriveEthAddress(
-  groupPkCompressed,                 // committee aggregate pubkey, 33 bytes
-  new PublicKey(callerProgramId).toBytes(),
-  seeds,
-  ETH_SEPOLIA_CHAIN_TAG,
-)
-```
-
-Read the full [Sign an Ethereum tx](/guides/sign-an-eth-tx) guide for the
-end-to-end flow (build unsigned RLP, request the on-chain signature,
-broadcast), or [Sign a Sui tx](/guides/sign-a-sui-tx) for the same flow on a
-non-EVM chain (`deriveSuiAddress`, BCS, GraphQL).
-
-## What this unlocks
-
-A Solana PDA is, cryptographically, the owner of the foreign UTXO or account.
-No wrapper, no bridge message, no custodian in the path. That single primitive
-lets you build:
-
-- **Native BTC / ETH / SUI vaults** controlled by Solana program logic.
-- **Smart-contract wallets** for autonomous agents that must sign external-chain
-  transactions without a human in the loop.
-- **Cross-chain DeFi** where a Solana strategy directly spends Bitcoin or
-  Ethereum balances under PDA authority.
-- **Restaking-secured custody** where committee misbehavior is slashable.
-
-## How it differs
-
-| Today | With SODA |
-| --- | --- |
-| Wrapped tokens (wBTC, cbBTC) — custodial IOUs | A Solana PDA holds its own private key on the foreign chain |
-| Bridges — pass messages, get hacked | No bridge. Bitcoin never learns Solana exists. |
-| Humans signing on every chain | One CPI call from program logic, no human in the loop |
-
-## Where to next
-
-<Cards>
-  <Cards.Card title="Quickstart" href="/quickstart">
-    Run the v0 demo end-to-end. Solana → Sepolia in one command.
-  </Cards.Card>
-  <Cards.Card title="Architecture" href="/architecture">
-    The full request → sign → finalize → broadcast pipeline.
-  </Cards.Card>
-  <Cards.Card title="Concepts" href="/concepts/derivation">
-    Derivation, on-chain verification, and the committee.
-  </Cards.Card>
-  <Cards.Card title="Use the SDK" href="/guides/sign-an-eth-tx">
-    Sign a Sepolia transaction end-to-end with `@soda-sdk/core` in TypeScript.
-  </Cards.Card>
-  <Cards.Card title="Sign a Sui tx" href="/guides/sign-a-sui-tx">
-    The second chain family. Same key, same `soda` program, BCS + blake2b
-    instead of RLP + keccak.
-  </Cards.Card>
-  <Cards.Card title="AI agents" href="/agents">
-    One-command install for Claude Code, Codex, and Cursor. Your agent learns the live API.
-  </Cards.Card>
-  <Cards.Card title="Reference" href="/reference/soda-program">
-    Program instructions, events, and the TypeScript SDK.
-  </Cards.Card>
-</Cards>
+SODA's earlier design used a two-party MPC committee to sign for derived
+addresses. That signer was retired on 28 October 2026, and these docs no
+longer describe it. Its code stays in the
+[repository history](https://github.com/sodabuild/soda).

@@ -1,0 +1,34 @@
+---
+title: Public RPC
+description: The public JSON RPC and WebSocket of SODA's Alpenglow test network, and its limits.
+---
+
+# Public RPC
+
+| | |
+|---|---|
+| HTTP | `https://rpc.soda.build` |
+| WebSocket | `wss://rpc.soda.build` |
+| Software | Agave 4.3.2, `solana-test-validator --alpenglow`, one validator |
+| Also answers at | `https://rpc.sodalabs.org` |
+
+Solana clients derive the WebSocket address from the HTTP one, so
+`new Connection("https://rpc.soda.build")` works for subscriptions too.
+
+## Limits
+
+| Limit | Value |
+|---|---|
+| Requests per client | 30 per second, burst 60 |
+| Requests in flight per client | 10 |
+| Faucet per request | 1 SOL |
+| Faucet for all users | 50 SOL per minute |
+
+A request above the faucet limit still returns a signature: the faucet sends
+a memo-only transaction that moves 0 SOL.
+
+## Notes
+
+- It is a test chain and it can be reset at any time.
+- The Yellowstone gRPC stream (block footers with certificates) is not public.
+- There is no uptime guarantee.

@@ -7,7 +7,7 @@ const withNextra = nextra({
 })
 
 const DEMO_URL =
-  process.env.NEXT_PUBLIC_DEMO_URL ?? 'https://frontier-web-five.vercel.app'
+  process.env.NEXT_PUBLIC_DEMO_URL ?? 'https://sodalabs.org/alpenglow'
 
 export default withNextra({
   reactStrictMode: true,

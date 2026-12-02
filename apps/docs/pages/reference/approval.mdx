@@ -1,0 +1,55 @@
+---
+title: Approval format
+description: The memo a Solana owner signs, and the leaf the SODA account checks.
+---
+
+# Approval format
+
+## The memo
+
+An approval is a Solana transaction with one Memo instruction
+(`MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`). The owner must be its only
+listed signer. The memo is fields separated by `|`:
+
+```text
+SODA cross-chain action v1|action=aave-v3-deposit|chain=84532|account=0x…|target=0x…|value=100000000000000|data=0x…|nonce=0|deadline=1764670000
+```
+
+| Field | Meaning |
+|---|---|
+| `SODA cross-chain action v1` | Fixed prefix and version |
+| `action` | A label for people reading the explorer. It is not checked. |
+| `chain` | EVM chain id of the destination (84532 = Base Sepolia) |
+| `account` | The owner's SODA account on that chain |
+| `target` | The contract the account calls |
+| `value` | Native value sent with the call, in wei |
+| `data` | `keccak256` of the calldata |
+| `nonce` | The account's next nonce |
+| `deadline` | Unix time after which the account refuses the call |
+
+## The leaf
+
+On the destination chain, the same fields are bound into one hash. The
+account recomputes it from the call it is asked to run:
+
+```solidity
+leaf = keccak256(abi.encodePacked(
+    block.chainid,     // uint256
+    address(this),     // the SODA account
+    owner,             // bytes32, the Solana public key
+    target,            // address
+    value,             // uint256
+    keccak256(data),   // bytes32
+    nonce,             // uint64
+    deadline           // uint64
+))
+```
+
+The leaf must be under the approvals root that the light client recorded for
+the finalized block. A block with one approval has that leaf as its root.
+
+## Planned fields
+
+`maxFee` (the most the account may pay back to the relayer) and
+`approvalType` (execute or cancel) are planned. The current contracts do not
+have them.

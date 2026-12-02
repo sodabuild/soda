@@ -1,6 +1,5 @@
 import React from 'react'
 import { DocsThemeConfig, useConfig } from 'nextra-theme-docs'
-import { ClaudeIcon, ChatGPTIcon } from './components/icons'
 
 const config: DocsThemeConfig = {
   logo: (
@@ -10,24 +9,23 @@ const config: DocsThemeConfig = {
     </span>
   ),
   banner: {
-    key: 'soda-skill-2026-05',
+    key: 'soda-alpenglow-2026-12',
     dismissible: true,
     content: (
-      <a href="/agents" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-        <ClaudeIcon size={16} />
-        <ChatGPTIcon size={16} />
-        <strong>New:</strong> Install the SODA skill into Claude Code, Codex, or Cursor in one command →
+      <a href="https://sodalabs.org/alpenglow" target="_blank" rel="noreferrer">
+        <strong>Live on testnet:</strong> real Alpenglow certificates checked on Base Sepolia. Try the demo →
       </a>
     ),
   },
   project: {
-    link: 'https://github.com/JingYuan0926/frontier',
+    link: 'https://github.com/sodabuild',
   },
-  docsRepositoryBase: 'https://github.com/JingYuan0926/frontier/tree/main/apps/docs',
+  // "Edit this page" needs the repository itself, not the org.
+  docsRepositoryBase: 'https://github.com/sodabuild/soda/tree/main/apps/docs',
   footer: {
     content: (
       <span>
-        SODA: Solana-Owned Derived Authority. Built at the Frontier Hackathon, 2026.
+        SODA: Solana-Owned Derived Authority. © 2026 SODA Labs. Testnet only, not audited.
       </span>
     ),
   },
@@ -36,7 +34,7 @@ const config: DocsThemeConfig = {
     const pageTitle = frontMatter.title ? `SODA Docs · ${frontMatter.title}` : 'SODA Docs'
     const description =
       frontMatter.description ||
-      'SODA — Solana-Owned Derived Authority. A primitive that lets Solana programs control native external-chain assets.'
+      'SODA makes Solana the control layer for other blockchains: approve on Solana, and a light client on the other chain checks Solana finality before your account acts.'
     return (
       <>
         <title>{pageTitle}</title>

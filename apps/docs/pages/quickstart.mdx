@@ -1,239 +1,65 @@
 ---
 title: Quickstart
+description: Try the SODA Alpenglow demo, and use the public RPC of our Alpenglow test network.
 ---
-
-import { Callout, Steps, Tabs } from 'nextra/components'
 
 # Quickstart
 
-Run the SODA v0 demo end-to-end: a Solana program signs a real Sepolia
-transaction, or, with `DEMO_CHAIN=sui-testnet`, a Sui testnet transfer from
-the same wallet's Sui address. The whole flow takes about 10 seconds once
-funds are in place.
+## Try the demo
 
-<Callout type="info">
-  **Just want to use the SDK in your own project?** You don't need to clone
-  this repo. Run `pnpm add @soda-sdk/core` and follow the
-  [Sign an Ethereum tx](/guides/sign-an-eth-tx) guide. This page is for the
-  full local demo (validator + Anchor build + signer daemon).
-</Callout>
+1. Open [sodalabs.org/alpenglow](https://sodalabs.org/alpenglow).
+2. Connect Phantom. Phantom only signs: the page sends the transaction to
+   our test network itself, and gives your wallet test SOL for the fee.
+3. Click **Deposit 0.0001 ETH**. Phantom asks you to sign one Solana
+   transaction. Its memo names the exact action.
+4. Watch the steps: the approval finalizes on Solana, the finality
+   certificate is checked on Base Sepolia, and your SODA account deposits
+   into Aave V3.
+5. Open each transaction on BaseScan from the page.
 
-<Callout type="info">
-  v0 ships with a single dev signing key (no real t-of-n committee yet). That
-  key persists across runs, so the derived ETH address is stable: fund it once
-  on Sepolia, demo many times.
-</Callout>
+The relayer pays the Base Sepolia gas, so you need no ETH.
 
-<Callout type="warning">
-  **Sepolia / devnet only.** Don't send real ETH (mainnet) or other valuable
-  assets to a SODA-derived address while v0 is the deployed committee. A
-  single-key signer means anyone with the keystore can move every derived
-  balance — fine for a hackathon demo, not for production. See
-  [Concepts → Signing committee](/concepts/committee) for the v1 design.
-</Callout>
+## Use the public RPC
 
-## Prerequisites
-
-- WSL (Ubuntu) or Linux.
-- Rust 1.95+, Solana CLI 3.1+, Anchor 0.32.1, Node 24+, pnpm 10+.
-- A Solana keypair at `~/.config/solana/id.json`.
-- A `.env` file at the repo root with `SEPOLIA_RPC_URL=...` (Alchemy / Infura).
-  The Sui path needs no RPC key: it uses Mysten's public GraphQL endpoint.
-
-## Setup
-
-<Steps>
-
-### Clone and install
+The Alpenglow network behind the demo is public. Any Solana tool works with it.
 
 ```bash
-git clone https://github.com/JingYuan0926/frontier
-cd frontier
-pnpm install
+solana config set --url https://rpc.soda.build
+solana airdrop 1
+solana slot
 ```
 
-### Set up .env
+Or call it directly:
 
 ```bash
-cat > .env <<EOF
-SEPOLIA_RPC_URL=https://eth-sepolia.g.alchemy.com/v2/YOUR_KEY
-SOLANA_DEVNET_RPC_URL=https://devnet.helius-rpc.com/?api-key=YOUR_KEY
-# Optional sponsors that top the derived address up with gas just in time.
-# 32-byte secp256k1 hex secrets holding testnet money only.
-SEPOLIA_FUNDER_KEY=
-SUI_FUNDER_KEY=
-EOF
+curl -X POST https://rpc.soda.build \
+  -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"getVersion"}'
+# {"jsonrpc":"2.0","result":{"feature-set":3383571666,"solana-core":"4.3.2"},"id":1}
 ```
 
-### Fund the derived address
+It is a test chain with one validator, and it can be reset. Keep nothing of
+value on it. Limits are in [Public RPC](/reference/rpc).
 
-The first time you run the demo, it prints the derived Sepolia address (stable
-across runs as long as `keyshare.dev.json` exists). Send around `0.001 ETH` of
-Sepolia testnet ETH to that address from a faucet.
+## Check a run yourself
 
-For Sui, the derived address is different (the chain tag is a derivation
-input) and needs at least 0.02 SUI. The demo asks the public faucet itself,
-or sends from `SUI_FUNDER_KEY` if set; if both fail it prints the address
-and polls until you fund it from [faucet.sui.io](https://faucet.sui.io).
+Every step of a demo run is a public transaction. These are from one run on
+2 December 2026:
 
-</Steps>
+| Step | Transaction |
+|---|---|
+| Alpenglow certificate verified on Base Sepolia | [`0x6dd43631…ac47`](https://sepolia.basescan.org/tx/0x6dd43631aa7f16f60c290e6421948215a6944c7b2b1295079e203bd79d5eac47) |
+| Aave deposit from the SODA account | [`0xc8251ca5…6dd6`](https://sepolia.basescan.org/tx/0xc8251ca5dfa47a4a7965c0e7a1cfa04c19bf071445009ce6b7b2a483ba4d6dd6) |
 
-## Run the demo
+## Run the code
 
-<Tabs items={['CLI (canonical)', 'Web UI', 'Three-terminal architecture', 'MPC mode (v0.5)']}>
-  <Tabs.Tab>
+The contracts, the demo page and the hosting setup are in
+[github.com/sodabuild/soda](https://github.com/sodabuild/soda):
 
-The CLI is the canonical demo path.
+| Path | What |
+|---|---|
+| `contracts/evm/` | `AlpenglowLightClient`, `SodaAccount`, `SodaAccountFactory`, `ShredInclusion` |
+| `apps/web/` | sodalabs.org, including the demo at `pages/alpenglow.tsx` |
+| `infra/server/` | How the site, the test node and the RPC are hosted |
 
-```bash
-./scripts/demo.sh
-```
-
-Defaults to Solana devnet and an Aave V3 `depositETH` of 0.0001 ETH: the
-derived address ends up holding aWETH, a lending position owned by a Solana
-account. After a successful broadcast, `scripts/demo.sh` automatically runs
-`pnpm verify <hash>`, which prints the cryptographic audit trail (the checks
-tying the Solana `SigRequest` PDA to the broadcast EVM transaction).
-
-```bash
-DEMO_ACTION=borrow ./scripts/demo.sh             # Pool.borrow 0.1 USDC against the aWETH
-DEMO_CHAIN=base-sepolia ./scripts/demo.sh        # destination chain: sepolia | base-sepolia
-DEMO_CHAIN=sui-testnet ./scripts/demo.sh         # Sui: buy DEEP on DeepBook from the derived Sui address
-DEMO_ACTION=sell DEMO_CHAIN=sui-testnet ./scripts/demo.sh    # sell that DEEP back for SUI
-SODA_DRY_RUN=1 ./scripts/demo.sh                 # skip the foreign-chain broadcast, verify on-chain only
-SOLANA_CLUSTER=local ./scripts/demo.sh           # against a local validator
-```
-
-The borrow is the proof of control: a deposit could be read as "sent ETH to a
-contract", but only the position's owner can borrow against it, and the
-derived address ends up holding USDC it never had. Both actions go through
-the same pipeline; only the calldata differs.
-
-`DEMO_CHAIN=sui-testnet` (or `sui-devnet`) runs the same pipeline against a
-non-EVM chain: `sui_demo` BCS-encodes the Sui transaction on-chain, derives
-the sender itself, and commits `sha256(blake2b(intent || tx))` instead of
-`keccak(rlp)`. Sui accepts the committee's secp256k1 signature natively, so
-`soda` and `finalize_signature` are untouched.
-
-The Sui actions are DeepBook V3 trades, and they are the Sui counterpart of
-the Aave pair: `swap` buys DEEP with SUI off Sui's on-chain central limit
-order book, `sell` spends that DEEP back. The sell is the proof of control —
-it moves coin objects the address acquired itself, not the SUI it was
-funded with. `DEMO_ACTION=transfer` is a plain transfer, kept as a fallback.
-`scripts/demo.sh` chains into `pnpm verify:sui <digest>` afterwards. See
-[Sign a Sui tx](/guides/sign-a-sui-tx).
-
-  </Tabs.Tab>
-  <Tabs.Tab>
-
-```bash
-pnpm --filter web dev
-# open http://localhost:3000
-```
-
-Three steps: connect Phantom, derive the EVM address, then act on Aave —
-deposit ETH or borrow USDC. Phantom signs `sign_eth_transfer`; the server
-signs the payload, submits `finalize_signature`, and broadcasts. A live card
-shows Aave's own view of the derived address (supplied, borrowed, collateral,
-health factor, rates), read from the Pool with `eth_call`. The deployed
-instance needs the environment variables listed in
-[Deploy the web demo to Vercel](/deploy/vercel-web).
-
-The same three steps for Sui are at `http://localhost:3000/sui`: connect,
-derive the Sui address, then trade on DeepBook — buy DEEP with SUI or sell
-it back, with a live card showing DeepBook's own view of the address
-(balances, mid price, what the demo size would buy). Phantom signs
-`sign_sui_tx`; `/api/sui/fund` tops the address up (`SUI_FUNDER_KEY`, else
-the public faucet) and `/api/sui/finalize` signs, finalizes and submits
-over GraphQL.
-Set `NEXT_PUBLIC_SUI_CHAIN` and `SUI_CHAIN` to the same value
-(`sui-testnet` | `sui-devnet`) in `apps/web/.env`; see
-`apps/web/.env.example`.
-
-  </Tabs.Tab>
-  <Tabs.Tab>
-
-To show the full production-shape architecture (each piece communicating via
-on-chain events only, no shared in-process state), open three terminals:
-
-```bash
-# Terminal 1 — Rust signer daemon (Tokio + k256)
-pnpm signer
-
-# Terminal 2 — Node relayer (events → broadcast)
-pnpm relayer:dev
-
-# Terminal 3 — kick it off
-./scripts/demo.sh
-```
-
-Each process logs its own work; all three independently arrive at the same
-on-chain `finalize_signature` and the same Sepolia transaction hash.
-
-  </Tabs.Tab>
-  <Tabs.Tab>
-
-Replaces the v0 single-key Rust signer with a real Lindell '17 2-of-2
-MPC committee. The on-chain program doesn't change — only the off-chain
-signer.
-
-```bash
-# 1. Once: distributed key generation (writes shares to apps/mpc-node/shares/)
-pnpm mpc:dkg
-
-# 2. Boot the MPC stack (3 containers: p1, p2, coordinator)
-pnpm mpc:up
-
-# 3. Once: migrate the on-chain group_pk from v0 → v0.5 joint key
-#    Requires `anchor build && anchor deploy` first so the new
-#    update_committee ix is on devnet.
-pnpm mpc:update-committee
-
-# 4. Run the subscriber that wires SigRequested → MPC sign → finalize
-pnpm mpc:subscribe
-
-# 5. Run the demo as usual; signing now goes through MPC
-./scripts/demo.sh
-```
-
-For the full deploy walkthrough (two EC2 hosts in different regions
-plus a coordinator), see [Deploy → AWS MPC](/deploy/aws-mpc).
-
-  </Tabs.Tab>
-</Tabs>
-
-## What you should see
-
-1. The CLI prints the derived ETH address and waits for funding (skipped if
-   already funded).
-2. A `SigRequested` event fires on Solana devnet. Visible on Solscan.
-3. The signer signs the payload off-chain with `k256`.
-4. A `finalize_signature` instruction runs `secp256k1_recover` on-chain and
-   stores the signature.
-5. The signed RLP is broadcast to Sepolia. Etherscan link is printed.
-6. `pnpm verify <hash>` runs automatically and prints the six audit checks.
-
-## Verifying any past run
-
-```bash
-pnpm verify 0x<sepolia_tx_hash>
-DEMO_CHAIN=sui-testnet pnpm verify:sui <sui_tx_digest>
-```
-
-Reads only public state. Re-derives the ETH (or Sui) address from the
-on-chain `SigRequest` PDA and confirms the broadcast `from` / `sender`
-address matches. Both tools look the `SigRequest` up under your CLI wallet;
-set `VERIFY_REQUESTER=<pubkey>` to audit a run signed by another account.
-
-## Troubleshooting
-
-| Symptom | Fix |
-| --- | --- |
-| `insufficient funds` | Fund the derived address from a Sepolia faucet. |
-| `AlreadyCompleted` (custom error 0x1770) | Idempotent: another process (relayer / daemon) already signed. Safe to ignore. |
-| Anchor build fails on BPF stack | You enabled on-chain `ProjectivePoint` ops. v0 keeps derivation off-chain. |
-| Web UI shows blank balance | Set `SEPOLIA_RPC_URL` in `apps/web/.env.local` (mirrors repo-root `.env`). |
-| Sui faucet `429 Wait for Ns` | The public faucet rate-limits per IP. Use [faucet.sui.io](https://faucet.sui.io), the Sui Discord, or set `SUI_FUNDER_KEY`; the demo keeps polling the balance. |
-| `no SUI coin objects at 0x…` | Unfunded, or the GraphQL indexer has not seen the faucet transfer yet. Check Suiscan and rerun in a few seconds. |
-| Sui dry-run `FAILURE` after a top-up | A gas coin's version changed between reading it and building the tx. Rerun; the demo refetches coins and the payload is new. |
-| `DEMO_CHAIN=sui-testnet` still runs the EVM demo | An older `scripts/demo.sh` let `.env` override the environment. Current `scripts/demo.sh` keeps what you set on the command line. |
+A packaged SDK is planned; it does not exist yet.

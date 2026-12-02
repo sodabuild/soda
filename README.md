@@ -15,7 +15,8 @@ second wallet, no ETH to hold. The user only ever touches SOL.
 - Live Alpenglow demo: <https://sodalabs.org/alpenglow> (our Alpenglow test network → Base Sepolia, with a real finality certificate)
 - Public RPC of that test network: `https://rpc.soda.build` (HTTP and WebSocket; any Solana tool works, for example `solana config set --url https://rpc.soda.build`)
 - X / Twitter: [@soda_labs_](https://x.com/soda_labs_)
-- Docs: <https://frontier-docs-cazz.vercel.app>
+- Docs: <https://docs.soda.build>
+- GitHub: <https://github.com/sodabuild>
 - Programs on devnet: `soda` `CPAEfBXpMMsUrjLNhDYxaCH79DYvFHJFC27fttnxAL1J`, `eth_demo` `9JMr3TNHk2Mh7TQsaoxkfDmLFE3naYcAwcsgkKv3BBXx`, `sui_demo` `9LBE5dntoLRV61AM3W3ZHikgZPqZ5MLS4xCVvSxxbXug`, `vault_demo` `2Cx2nBHzK38diq52pdLphnbfVzDUFZJBn3GpdjAQ18kE`
 
 ---
@@ -474,12 +475,13 @@ its SUI in an address balance rather than in coin objects, which is what a
 wallet or faucet usually gives you: such an address owns no coin object,
 so GraphQL alone cannot spend from it.
 
-**Web.** The site, live at <https://sodalabs.org>. `/alpenglow` is the live
-Alpenglow demo; `/` and `/sui` are the retired MPC pages. To run it locally:
+**Web.** The site, live at <https://sodalabs.org>. `/` is the landing page and
+`/alpenglow` (also `/demo`) is the live Alpenglow demo. The MPC pages are
+removed; their code is in the git history. To run it locally:
 
 ```bash
 cp apps/web/.env.example apps/web/.env
-pnpm --filter web dev              # http://localhost:3000, http://localhost:3000/sui
+pnpm --filter web dev              # http://localhost:3000, http://localhost:3000/alpenglow
 ```
 
 **Verify any past transaction** from public state only:

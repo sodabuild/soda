@@ -1,0 +1,40 @@
+---
+title: Trust model and status
+description: What a SODA execution trusts today, what replaces each trusted step, and the known limits.
+---
+
+# Trust model and status
+
+SODA is a testnet prototype. It is **not audited**. Do not use real funds.
+
+## What an execution trusts
+
+| Question | Today (prototype) | Planned |
+|---|---|---|
+| Did Solana finalize the block? | The Alpenglow certificate, verified on-chain | The same, against devnet and mainnet validator sets |
+| Which validators and stakes? | **Loaded by an admin** from the network's vote accounts | A documented starting set, then authenticated epoch updates |
+| Is the approval in that block? | **Attested by one key**, the relayer's | A shred inclusion proof checked on-chain, with the approval read from the transaction bytes |
+| Can a program approve? | Not supported | A proof of the program's approval record (research) |
+| Who can upgrade the contracts? | Nobody: the EVM contracts have no proxy and no upgrade path | The same |
+
+## Known limits
+
+- Our test network has one validator, so the stake rules have only been
+  exercised with real stakes on a devnet genesis certificate (11 of 17
+  validators, 398,031 gas).
+- The slow finality path is implemented and unit-tested, but not yet run
+  on-chain.
+- One key is relayer, light-client admin and attester.
+- Some finalized blocks never get a certificate of their own; an approval in
+  such a block needs an extra proof that links it to a certified block.
+- EVM destination chains only, and only chains with the EIP-2537 BLS12-381
+  precompiles.
+- If Alpenglow changes its certificate format, a new light client and
+  factory are needed, and owners move their funds to new accounts. There is
+  no admin recovery, by design.
+
+## Research
+
+The open problems and experiments (validator-set authentication, inclusion
+proofs, relayer measurements) are in
+[github.com/sodabuild/research](https://github.com/sodabuild/research).

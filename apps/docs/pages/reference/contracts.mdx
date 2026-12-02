@@ -1,0 +1,48 @@
+---
+title: Contracts
+description: SODA contract addresses on Base Sepolia and their main functions.
+---
+
+# Contracts
+
+Source: [`contracts/evm/`](https://github.com/sodabuild/soda/tree/main/contracts/evm).
+Solidity 0.8.28 (Cancun, via-IR). The contracts have no proxy and cannot be
+upgraded.
+
+## Addresses (Base Sepolia, chain 84532)
+
+These are the contracts the live demo uses with our Alpenglow test network.
+
+| Contract | Address |
+|---|---|
+| `AlpenglowLightClient` | [`0x505465d28621d0d2755c8449701facd15cc1e5df`](https://sepolia.basescan.org/address/0x505465d28621d0d2755c8449701facd15cc1e5df) |
+| `SodaAccountFactory` | [`0x3adfb8ae52e74283c4ab5d9407b4022e403f2327`](https://sepolia.basescan.org/address/0x3adfb8ae52e74283c4ab5d9407b4022e403f2327) |
+
+## `AlpenglowLightClient`
+
+| Function | Who | What |
+|---|---|---|
+| `setValidators(bytes[] pks, uint64[] stakes, uint16 shredVersion)` | admin | Loads the validator set in rank order. Keys are EIP-2537 G1 points, 128 bytes each. |
+| `submitFinalCert(uint64 slot, bytes32 blockId, bytes finalSig, bytes finalBitmap, bytes notarSig, bytes notarBitmap)` | anyone | Checks a certificate. Empty `notarSig` means fast finality (80%); otherwise slow finality (60% + 60%). |
+| `attestApprovals(bytes32 blockId, bytes32 root)` | attester | Records the approvals root of a finalized block. Replaced by an inclusion proof later. |
+| `finalizedSlot(bytes32 blockId)` | view | The slot, or 0 if the block is not final. |
+| `finalized(bytes32 blockId)` | view | The approvals root of a final block, or zero. |
+
+Events: `ValidatorSet`, `BlockFinalized(slot, blockId, fast, signedStake)`,
+`ApprovalsAttested(blockId, root)`.
+
+## `SodaAccountFactory`
+
+| Function | What |
+|---|---|
+| `accountAddress(bytes32 owner, bytes32 path)` | The CREATE2 address of an owner's account. `owner` is the Solana public key; the demo uses `path = 0`. |
+| `deployAndExecute(owner, path, target, value, data, nonce, deadline, blockId, proof)` | Deploys the account if needed, then calls `execute`. |
+
+## `SodaAccount`
+
+| Function | What |
+|---|---|
+| `execute(target, value, data, nonce, deadline, blockId, proof)` | Runs one approved call. Checks the nonce, the deadline, that the block is final, and that the approval leaf is under the block's approvals root. |
+| `nonce()` | The next nonce. Approvals run in nonce order. |
+
+The account accepts ETH (`receive`). It has no owner key and no admin.

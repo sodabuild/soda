@@ -20,13 +20,13 @@
 
 import { Connection, PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
 import { utils } from "@coral-xyz/anchor";
-import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 
 import { QRCodeSVG } from "qrcode.react";
 import StepCard, { type StepState } from "@/components/StepCard";
+import SiteHeader from "@/components/SiteHeader";
 import {
   ALPENGLOW,
   ALPENGLOW_COMING_SOON,
@@ -48,7 +48,6 @@ const WalletMultiButton = dynamic(
 const DEVNET_RPC = process.env.NEXT_PUBLIC_ALPENGLOW_SOLANA_RPC_URL || "https://api.devnet.solana.com";
 const LOCAL_RPC = process.env.NEXT_PUBLIC_ALPENGLOW_LOCAL_RPC_URL || "http://127.0.0.1:8899";
 const rpcFor = (net: NetName) => (net === "local" ? LOCAL_RPC : DEVNET_RPC);
-const DOCS_URL = process.env.NEXT_PUBLIC_DOCS_URL ?? "https://frontier-docs-cazz.vercel.app";
 
 const baseTx = (h: string) => `https://sepolia.basescan.org/tx/${h}`;
 const baseAddr = (a: string) => `https://sepolia.basescan.org/address/${a}`;
@@ -331,27 +330,7 @@ export default function AlpenglowPage() {
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
-      <header className="border-b border-zinc-800 px-4 py-4 sm:px-6">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="text-xl font-semibold">SODA</div>
-            <nav className="flex rounded-lg border border-zinc-800 p-0.5 text-sm">
-              <Link href="/" className="rounded-md px-3 py-1 text-zinc-400 hover:text-zinc-100">
-                MPC · retired
-              </Link>
-              <span className="rounded-md bg-zinc-800 px-3 py-1 text-zinc-100">Alpenglow · coming soon</span>
-            </nav>
-          </div>
-          <a
-            href={DOCS_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="rounded-md border border-zinc-700 px-3 py-1.5 text-sm text-zinc-300 hover:border-zinc-500 hover:text-zinc-100"
-          >
-            Docs ↗
-          </a>
-        </div>
-      </header>
+      <SiteHeader current="demo" />
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <div className="mx-auto max-w-3xl">

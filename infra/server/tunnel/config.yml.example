@@ -15,4 +15,10 @@ ingress:
     service: http://traefik:80
   - hostname: rpc.soda.build
     service: http://traefik:80
+  - hostname: soda.build
+    service: http://traefik:80
+  - hostname: www.soda.build
+    service: http://traefik:80
+  - hostname: docs.soda.build
+    service: http://traefik:80
   - service: http_status:404
