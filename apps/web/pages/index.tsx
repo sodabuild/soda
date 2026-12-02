@@ -66,7 +66,7 @@ export default function Home() {
             <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight text-zinc-900 sm:text-6xl">
               Stay on Solana. Act on every chain.
             </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-zinc-700">
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-zinc-800">
               SODA makes Solana the control layer for other blockchains. Keep your SOL and USDC on Solana, sign
               once in Phantom, and your own account on Base lends on Aave. The other chain checks Solana&apos;s
               finality itself, so no one else holds the keys.
@@ -106,7 +106,7 @@ export default function Home() {
                     {s.n}
                   </span>
                   <h3 className="mt-4 font-semibold text-zinc-900">{s.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-zinc-700">{s.body}</p>
+                  <p className="mt-2 text-sm leading-6 text-zinc-800">{s.body}</p>
                 </li>
               ))}
             </ol>
@@ -123,7 +123,7 @@ export default function Home() {
               {POINTS.map((p) => (
                 <li key={p.title}>
                   <h3 className="font-semibold text-zinc-900">{p.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-zinc-700">{p.body}</p>
+                  <p className="mt-2 text-sm leading-6 text-zinc-800">{p.body}</p>
                 </li>
               ))}
             </ul>
@@ -136,7 +136,7 @@ export default function Home() {
             <h2 id="proof" className="text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
               It runs today, on testnet
             </h2>
-            <p className="mt-3 max-w-2xl text-zinc-700">
+            <p className="mt-3 max-w-2xl text-zinc-800">
               Every step is a public transaction. These come from one run of the demo, end to end in about 10
               seconds.
             </p>
@@ -147,7 +147,7 @@ export default function Home() {
                 { k: "Light client contract", href: basescan("address", PROOF.lightClient), v: short(PROOF.lightClient) },
               ].map((row) => (
                 <div key={row.k} className="flex flex-col gap-1 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                  <dt className="text-sm text-zinc-700">{row.k}</dt>
+                  <dt className="text-sm text-zinc-800">{row.k}</dt>
                   <dd>
                     <a href={row.href} target="_blank" rel="noreferrer" className={`rounded font-mono text-sm text-emerald-700 hover:underline ${focus}`}>
                       {row.v} <span aria-hidden="true">↗</span>
@@ -166,7 +166,7 @@ export default function Home() {
               <h2 id="dev" className="text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
                 Build on our Alpenglow test network
               </h2>
-              <p className="mt-3 text-zinc-700">
+              <p className="mt-3 text-zinc-800">
                 The network behind the demo is public. Point any Solana tool at it, and take test SOL from its
                 faucet. It is a test chain and it can be reset, so keep nothing of value on it.
               </p>
@@ -179,9 +179,9 @@ export default function Home() {
                 </a>
               </div>
             </div>
-            <pre className="min-w-0 overflow-x-auto rounded-xl border border-zinc-200 bg-zinc-50 p-5 font-mono text-sm leading-7 text-zinc-800">
+            <pre className="min-w-0 overflow-x-auto rounded-xl border border-zinc-200 bg-zinc-50 p-5 font-mono text-sm leading-7 text-zinc-900">
               <code>
-                <span className="text-zinc-500"># public RPC, HTTP and WebSocket</span>
+                <span className="text-zinc-600"># public RPC, HTTP and WebSocket</span>
                 {"\n"}solana config set --url {RPC_URL}
                 {"\n"}solana airdrop 1
                 {"\n"}solana slot
@@ -193,10 +193,10 @@ export default function Home() {
         {/* Status */}
         <section aria-labelledby="status" className="border-t border-zinc-200 px-4 py-12 sm:px-6">
           <div className="mx-auto max-w-6xl">
-            <h2 id="status" className="text-sm font-semibold uppercase tracking-wide text-zinc-600">
+            <h2 id="status" className="text-sm font-semibold uppercase tracking-wide text-zinc-700">
               Status
             </h2>
-            <p className="mt-3 max-w-3xl text-sm leading-6 text-zinc-700">
+            <p className="mt-3 max-w-3xl text-sm leading-6 text-zinc-800">
               Testnet only, and not audited. The finality certificate is real and checked on-chain. Two steps are
               still trusted in the prototype: an admin loads the validator set, and our relayer attests that the
               approval is in the block. Replacing both with proofs is the work we are doing next.
@@ -206,7 +206,7 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-zinc-200 px-4 py-8 sm:px-6">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 text-sm text-zinc-600">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 text-sm text-zinc-700">
           <span>© 2026 SODA Labs</span>
           <nav aria-label="Footer" className="flex flex-wrap gap-1">
             {[

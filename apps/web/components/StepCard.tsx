@@ -30,7 +30,7 @@ export default function StepCard({
           : state === "done"
             ? "border-zinc-200 bg-zinc-50"
             : "border-zinc-100 bg-zinc-50",
-        locked ? "pointer-events-none select-none opacity-40" : "",
+        locked ? "pointer-events-none select-none opacity-60" : "",
       ].join(" ")}
     >
       <div className="flex items-center gap-3">
@@ -41,7 +41,7 @@ export default function StepCard({
               ? "bg-emerald-500 text-emerald-950"
               : state === "active"
                 ? "bg-emerald-100 text-emerald-700 ring-1 ring-emerald-500/60"
-                : "bg-zinc-100 text-zinc-500",
+                : "bg-zinc-100 text-zinc-600",
           ].join(" ")}
         >
           {state === "done" ? "✓" : n}
@@ -49,7 +49,7 @@ export default function StepCard({
         <h2
           className={[
             "text-sm font-medium",
-            state === "locked" ? "text-zinc-500" : "text-zinc-900",
+            state === "locked" ? "text-zinc-600" : "text-zinc-900",
           ].join(" ")}
         >
           {title}

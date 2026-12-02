@@ -4,7 +4,7 @@ import { DocsThemeConfig, useConfig } from 'nextra-theme-docs'
 const config: DocsThemeConfig = {
   logo: (
     <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 700, letterSpacing: '0.04em' }}>
-      <img src="/logo.png" alt="" width={28} height={28} />
+      <img src="/logo.png?v=2" alt="" width={28} height={28} />
       SODA <span style={{ opacity: 0.6, fontWeight: 400 }}>docs</span>
     </span>
   ),
@@ -38,8 +38,10 @@ const config: DocsThemeConfig = {
     return (
       <>
         <title>{pageTitle}</title>
-        <link rel="icon" type="image/png" href="/logo.png" />
-        <link rel="apple-touch-icon" href="/logo.png" />
+        {/* ?v= forces browsers past their cached copy of the old soda-can icon. */}
+        <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
+        <link rel="icon" type="image/png" href="/logo.png?v=2" />
+        <link rel="apple-touch-icon" href="/logo.png?v=2" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="description" content={description} />
         <meta property="og:title" content={pageTitle} />

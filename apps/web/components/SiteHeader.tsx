@@ -4,7 +4,7 @@ export const DOCS_URL = process.env.NEXT_PUBLIC_DOCS_URL ?? "https://docs.soda.b
 export const GITHUB_URL = "https://github.com/sodabuild";
 
 const linkClass =
-  "inline-flex min-h-10 items-center rounded-md px-3 text-sm text-zinc-700 transition-colors hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white";
+  "inline-flex min-h-10 items-center rounded-md px-3 text-sm text-zinc-800 transition-colors hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 focus-visible:ring-offset-white";
 
 /** One header for the whole site. `current` marks the page you are on. */
 export default function SiteHeader({ current }: { current?: "demo" }) {
