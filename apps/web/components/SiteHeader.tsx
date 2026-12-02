@@ -20,9 +20,12 @@ export default function SiteHeader({ current }: { current?: "demo" }) {
           SODA
         </Link>
         <nav aria-label="Main" className="flex items-center gap-1">
-          <Link href="/alpenglow" aria-current={current === "demo" ? "page" : undefined} className={`${linkClass} ${current === "demo" ? "text-zinc-900" : ""}`}>
-            Demo
-          </Link>
+          {/* No "Demo" link on the demo page itself. */}
+          {current !== "demo" ? (
+            <Link href="/alpenglow" className={linkClass}>
+              Demo
+            </Link>
+          ) : null}
           <a href={DOCS_URL} target="_blank" rel="noreferrer" className={linkClass}>
             Docs <span aria-hidden="true">&nbsp;↗</span>
           </a>
