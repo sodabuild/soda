@@ -1,0 +1,128 @@
+# sodalabs.org on Derek's home server. Server path: /srv/projects/soda.
+# See README.md in this folder.
+#
+#   sodalabs.org, www  --> Cloudflare --> tunnel --> Traefik --> web  (port 3000)
+#   rpc.soda.build     --> Cloudflare --> tunnel --> Traefik --> node (8899 HTTP, 8900 WebSocket)
+#   rpc.sodalabs.org   (same node; kept so older links keep working)
+#
+# The web app reads the node directly on the Docker network
+# (JSON RPC node:8899, Yellowstone gRPC node:10000). Only the two public
+# RPC ports are routed; gRPC is not.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 20m
+    max-file: "3"
+
+services:
+  node:
+    build:
+      context: ./node
+    image: soda-alpenglow-node:agave-4.3.2
+    container_name: soda-alpenglow-node
+    restart: unless-stopped
+    environment:
+      # The validator logs metrics many times a second at info level.
+      RUST_LOG: warn
+    logging: *logging
+    volumes:
+      - /mnt/Storage1/app-data/soda/alpenglow-ledger:/ledger
+    ulimits:
+      nofile:
+        soft: 1000000
+        hard: 1000000
+    networks:
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      # Per-client limits. Behind Cloudflare, the client address is in CF-Connecting-IP.
+      - traefik.http.middlewares.soda-rpc-ratelimit.ratelimit.average=30
+      - traefik.http.middlewares.soda-rpc-ratelimit.ratelimit.burst=60
+      - traefik.http.middlewares.soda-rpc-ratelimit.ratelimit.sourcecriterion.requestheadername=CF-Connecting-IP
+      - traefik.http.middlewares.soda-rpc-inflight.inflightreq.amount=10
+      - traefik.http.middlewares.soda-rpc-inflight.inflightreq.sourcecriterion.requestheadername=CF-Connecting-IP
+      # JSON RPC over HTTP
+      - traefik.http.routers.soda-rpc.rule=Host(`${RPC_DOMAIN}`) || Host(`${RPC_DOMAIN_ALT}`)
+      - traefik.http.routers.soda-rpc.entrypoints=web
+      - traefik.http.routers.soda-rpc.service=soda-rpc
+      - traefik.http.routers.soda-rpc.middlewares=soda-rpc-ratelimit,soda-rpc-inflight
+      - traefik.http.services.soda-rpc.loadbalancer.server.port=8899
+      # PubSub over WebSocket, same hostname (Solana clients derive wss:// from https://)
+      - traefik.http.routers.soda-rpc-ws.rule=(Host(`${RPC_DOMAIN}`) || Host(`${RPC_DOMAIN_ALT}`)) && HeaderRegexp(`Upgrade`, `(?i)websocket`)
+      - traefik.http.routers.soda-rpc-ws.priority=1000
+      - traefik.http.routers.soda-rpc-ws.entrypoints=web
+      - traefik.http.routers.soda-rpc-ws.service=soda-rpc-ws
+      - traefik.http.routers.soda-rpc-ws.middlewares=soda-rpc-ratelimit,soda-rpc-inflight
+      - traefik.http.services.soda-rpc-ws.loadbalancer.server.port=8900
+    security_opt:
+      - no-new-privileges:true
+      # Docker's default seccomp profile plus io_uring, which Agave 4.3.2
+      # requires on Linux. Applies to this container only.
+      - seccomp=./node/seccomp-io_uring.json
+
+  web:
+    build:
+      context: ./src
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_DEMO_CHAIN: ${NEXT_PUBLIC_DEMO_CHAIN:-}
+        NEXT_PUBLIC_BASE_SEPOLIA_RPC_URL: ${NEXT_PUBLIC_BASE_SEPOLIA_RPC_URL:-}
+        NEXT_PUBLIC_SOLANA_RPC_URL: ${NEXT_PUBLIC_SOLANA_RPC_URL:-}
+        NEXT_PUBLIC_SUI_CHAIN: ${NEXT_PUBLIC_SUI_CHAIN:-}
+        NEXT_PUBLIC_SOLANA_CLUSTER: ${NEXT_PUBLIC_SOLANA_CLUSTER:-}
+        NEXT_PUBLIC_SODA_PROGRAM_ID: ${NEXT_PUBLIC_SODA_PROGRAM_ID:-}
+        NEXT_PUBLIC_ETH_DEMO_PROGRAM_ID: ${NEXT_PUBLIC_ETH_DEMO_PROGRAM_ID:-}
+        NEXT_PUBLIC_ALPENGLOW_LOCAL_RPC_URL: https://${RPC_DOMAIN}
+    image: soda-web:local
+    container_name: soda-web
+    restart: unless-stopped
+    logging: *logging
+    env_file:
+      - .env
+    environment:
+      ALPENGLOW_LOCAL_RPC_URL: http://node:8899
+      ALPENGLOW_LOCAL_GRPC: node:10000
+    depends_on:
+      node:
+        condition: service_healthy
+    networks:
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.routers.soda-web.rule=Host(`${APP_DOMAIN}`) || Host(`www.${APP_DOMAIN}`)
+      - traefik.http.routers.soda-web.entrypoints=web
+      - traefik.http.routers.soda-web.service=soda-web
+      - traefik.http.services.soda-web.loadbalancer.server.port=3000
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
+
+  # A second Cloudflare Tunnel connector, for the sodalabs.org zone in its
+  # owner's own Cloudflare account. Derek's tunnel and DNS are not touched.
+  tunnel:
+    image: cloudflare/cloudflared:2026.10.7
+    container_name: soda-tunnel
+    restart: unless-stopped
+    logging: *logging
+    # derek2403, so it can read the mode-600 credentials file.
+    user: "1000:1000"
+    command: tunnel --config /etc/cloudflared/config.yml run
+    volumes:
+      - ./tunnel/config.yml:/etc/cloudflared/config.yml:ro
+      - ./tunnel/credentials.json:/etc/cloudflared/credentials.json:ro
+    networks:
+      - proxy
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  proxy:
+    external: true

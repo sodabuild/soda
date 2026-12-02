@@ -362,8 +362,8 @@ export default function AlpenglowPage() {
                   to bring it back. Only a down node is worth a line here. */}
               {!ALPENGLOW_COMING_SOON && local && !localUp ? (
                 <div className="mb-3 text-xs text-rose-300">
-                  ● Local Alpenglow node not reachable on {LOCAL_RPC}. Start it with
-                  scripts/alpenglow-local-node.sh.
+                  ● Our Alpenglow test network ({LOCAL_RPC}) is not reachable right now. Please try again in a few
+                  minutes.
                 </div>
               ) : null}
               <h1 className="text-3xl font-semibold tracking-tight">SODA with Alpenglow: no MPC in the path.</h1>

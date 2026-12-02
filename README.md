@@ -11,7 +11,9 @@ belongs to your Solana wallet deposits into Aave, borrows USDC, or does
 anything else an Ethereum account can do. No bridge, no wrapped tokens, no
 second wallet, no ETH to hold. The user only ever touches SOL.
 
-- Live demo: <https://sodalabs.org> (Solana devnet → Base Sepolia)
+- Website: <https://sodalabs.org>
+- Live Alpenglow demo: <https://sodalabs.org/alpenglow> (our Alpenglow test network → Base Sepolia, with a real finality certificate)
+- Public RPC of that test network: `https://rpc.soda.build` (HTTP and WebSocket; any Solana tool works, for example `solana config set --url https://rpc.soda.build`)
 - X / Twitter: [@soda_labs_](https://x.com/soda_labs_)
 - Docs: <https://frontier-docs-cazz.vercel.app>
 - Programs on devnet: `soda` `CPAEfBXpMMsUrjLNhDYxaCH79DYvFHJFC27fttnxAL1J`, `eth_demo` `9JMr3TNHk2Mh7TQsaoxkfDmLFE3naYcAwcsgkKv3BBXx`, `sui_demo` `9LBE5dntoLRV61AM3W3ZHikgZPqZ5MLS4xCVvSxxbXug`, `vault_demo` `2Cx2nBHzK38diq52pdLphnbfVzDUFZJBn3GpdjAQ18kE`
@@ -88,12 +90,14 @@ no key exists that could override it.
 
 Everything below is reproducible with the commands further down, and every
 row has been run end to end on Solana devnet against a public network: Base
-Sepolia for the EVM rows, Sui testnet for the Sui ones.
+Sepolia for the EVM rows, Sui testnet for the Sui ones. These rows use the
+MPC signer, which is retired (see "Status"); the live demo now runs the
+Alpenglow light client at <https://sodalabs.org/alpenglow>.
 
 | Step | Where | What |
 |---|---|---|
 | Request | Solana, `eth_demo` → `soda` | Phantom signs `sign_eth_transfer`. The program builds the exact EVM transaction, hashes it, derives the foreign address from the signer, and records a `SigRequest`. |
-| Sign | Committee, on Railway | Two MPC nodes run Lindell '17 two-party ECDSA and sign the hash for that address. Neither node holds the key. |
+| Sign | MPC committee (retired 28 Oct 2026) | Two MPC nodes run Lindell '17 two-party ECDSA and sign the hash for that address. Neither node holds the key. |
 | Verify | Solana, `soda::finalize_signature` | The program runs `secp256k1_recover` on the signature and refuses unless it recovers to the address it derived. |
 | Broadcast | Base Sepolia | The relayer assembles the transaction from what Solana recorded and sends it. |
 | Act | Aave V3 | `depositETH` puts ETH into Aave; the Solana wallet's address receives aWETH and earns interest. `Pool.borrow` takes USDC out against that collateral. |
@@ -432,10 +436,22 @@ pnpm install
 cp .env.example .env            # set DEMO_CHAIN, RPC URLs, SEPOLIA_FUNDER_KEY (and SUI_FUNDER_KEY for Sui)
 ```
 
-The live committee signs every request. To have the CLI ask it directly, also
-set `MPC_COORDINATOR_URL=https://soda-mpc-coordinator-production.up.railway.app`
-and `MPC_COORDINATOR_TOKEN`. Without them, the Railway subscriber still picks
-up the request and signs it.
+The MPC committee no longer runs, so the CLI demos below need a signer of
+your own (`MPC_COORDINATOR_URL` and `MPC_COORDINATOR_TOKEN` for an MPC
+committee you host). They stay here as the record of the MPC design.
+
+**Alpenglow test network.** Our Alpenglow network is public. Point any
+Solana tool at it; the faucet gives test SOL (at most 1 SOL per request):
+
+```bash
+solana config set --url https://rpc.soda.build
+solana airdrop 1
+solana slot
+```
+
+Limits: 30 requests per second per client, burst 60. The network is a test
+chain on one validator, and it can be reset. Do not keep anything of value
+on it.
 
 **CLI, the canonical demo.** One command does everything and ends with a
 cryptographic audit of the transaction it just broadcast:
@@ -458,9 +474,8 @@ its SUI in an address balance rather than in coin objects, which is what a
 wallet or faucet usually gives you: such an address owns no coin object,
 so GraphQL alone cannot spend from it.
 
-**Web.** The same pipeline with Phantom signing the Solana side, live at
-<https://sodalabs.org>. `/sui` is the Sui version of the page. To run it
-locally:
+**Web.** The site, live at <https://sodalabs.org>. `/alpenglow` is the live
+Alpenglow demo; `/` and `/sui` are the retired MPC pages. To run it locally:
 
 ```bash
 cp apps/web/.env.example apps/web/.env
@@ -503,6 +518,7 @@ apps/docs/                     the documentation site
 contracts/evm/                 Alpenglow light client, SODA account and factory, ShredInclusion (Solidity) and their regression tests
 crates/shred-inclusion/        Rust tool that builds shred inclusion proofs from a validator ledger
 scripts/                       demo.sh (CLI demo), alpenglow-local-node.sh (local Alpenglow node), deploy scripts
+infra/server/                  production hosting: sodalabs.org, the Alpenglow test node and rpc.soda.build (Docker Compose, Cloudflare Tunnel)
 infra/legacy-mpc/              legacy MPC hosting files (Docker Compose, all-in-one image, Render blueprint)
 docs/operations/               operations notes (AWS MPC deploy, Solami RPC)
 docs/sdk-quickstart.md         install and first call with @soda-sdk/core
@@ -519,8 +535,17 @@ Working code moves into this repository through a pull request once it is ready.
 Hackathon build. Not audited.
 
 **The MPC signer is retired (28 Oct 2026).** The two MPC nodes, the
-coordinator, the subscriber and the relayer no longer run on Railway. Only
-the web app runs. On sodalabs.org the MPC pages show "MPC demo retired", and
-their signing API routes answer 410 (see `apps/web/lib/mpc-retired.ts`). The
-MPC code stays in this repository as legacy, for reference. The Alpenglow
-light client (`/alpenglow`, `contracts/evm/`) is the current direction.
+coordinator, the subscriber and the relayer no longer run. On sodalabs.org
+the MPC pages show "MPC demo retired", and their signing API routes answer
+410 (see `apps/web/lib/mpc-retired.ts`). The MPC code stays in this
+repository as legacy, for reference.
+
+**The Alpenglow light client is the current direction (`/alpenglow`,
+`contracts/evm/`).** Since 2 Dec 2026, sodalabs.org and our Alpenglow test
+network run on our own server, not on Railway (see `infra/server/`):
+
+| Address | What |
+|---|---|
+| <https://sodalabs.org> | The website |
+| <https://sodalabs.org/alpenglow> | Live demo: a Phantom approval on our Alpenglow network, its real finality certificate checked on Base Sepolia, then an Aave deposit from the SODA account |
+| `https://rpc.soda.build` | Public JSON RPC and WebSocket of the Alpenglow test network (`rpc.sodalabs.org` also works) |

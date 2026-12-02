@@ -1,0 +1,18 @@
+# Cloudflare Tunnel for sodalabs.org, in the sodalabs.org owner's Cloudflare
+# account (not Derek's). Copy to tunnel/config.yml and set the tunnel id.
+# The credentials file comes from `cloudflared tunnel create` and is secret.
+tunnel: <tunnel-id>
+credentials-file: /etc/cloudflared/credentials.json
+no-autoupdate: true
+
+# Every hostname goes to Derek's Traefik, which picks the container by Host.
+ingress:
+  - hostname: sodalabs.org
+    service: http://traefik:80
+  - hostname: www.sodalabs.org
+    service: http://traefik:80
+  - hostname: rpc.sodalabs.org
+    service: http://traefik:80
+  - hostname: rpc.soda.build
+    service: http://traefik:80
+  - service: http_status:404

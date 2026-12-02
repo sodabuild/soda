@@ -37,7 +37,7 @@ COPY packages/soda-sdk ./packages/soda-sdk
 COPY apps/web ./apps/web
 
 # The page inlines NEXT_PUBLIC_* at build time, so they must be present here
-# and not only at run time. Railway passes service variables to the build.
+# and not only at run time. infra/server/compose.yaml passes them as build args.
 ARG NEXT_PUBLIC_DEMO_CHAIN
 ARG NEXT_PUBLIC_BASE_SEPOLIA_RPC_URL
 ARG NEXT_PUBLIC_SOLANA_RPC_URL
@@ -48,6 +48,8 @@ ARG NEXT_PUBLIC_SOLANA_CLUSTER
 ARG NEXT_PUBLIC_SODA_PROGRAM_ID
 ARG NEXT_PUBLIC_ETH_DEMO_PROGRAM_ID
 ARG NEXT_PUBLIC_SUI_DEMO_PROGRAM_ID
+# Public RPC of our Alpenglow test node, for the /alpenglow page.
+ARG NEXT_PUBLIC_ALPENGLOW_LOCAL_RPC_URL
 
 ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /repo/apps/web
