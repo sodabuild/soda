@@ -345,7 +345,7 @@ export default function AlpenglowPage() {
                   minutes.
                 </div>
               ) : null}
-              <h1 className="text-3xl font-semibold tracking-tight">SODA with Alpenglow: no MPC in the path.</h1>
+              <h1 className="text-3xl font-semibold tracking-tight">SODA with Alpenglow</h1>
               <p className="mt-3 text-zinc-400">
                 Your Solana wallet approves an action on Solana. A light client on Base checks Solana&apos;s own
                 finality certificate. Then your SODA smart account on Base does the action. No signing committee
