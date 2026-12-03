@@ -2,11 +2,10 @@
 import Head from "next/head";
 import Link from "next/link";
 
-import SiteHeader, { DOCS_URL, GITHUB_URL } from "@/components/SiteHeader";
+import SiteHeader, { DOCS_URL, GITHUB_URL, RESEARCH_URL, X_URL } from "@/components/SiteHeader";
+import Hero from "@/components/Hero";
 
 const RPC_URL = "https://rpc.soda.build";
-const X_URL = "https://x.com/soda_labs_";
-const RESEARCH_URL = "https://github.com/sodabuild/research";
 
 // Real runs on Base Sepolia, 2 Dec 2026: a Phantom-style approval on our
 // Alpenglow test network, its finality certificate, then the Aave deposit.
@@ -59,36 +58,7 @@ export default function Home() {
       <SiteHeader />
 
       <main>
-        {/* Hero */}
-        <section className="px-4 pb-16 pt-16 sm:px-6 sm:pt-24">
-          <div className="mx-auto max-w-6xl">
-            <p className="text-sm font-medium text-emerald-700">Built on Solana Alpenglow</p>
-            <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight text-zinc-900 sm:text-6xl">
-              Stay on Solana. Act on every chain.
-            </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-8 text-zinc-800">
-              SODA makes Solana the control layer for other blockchains. Keep your SOL and USDC on Solana, sign
-              once in Phantom, and your own account on Base lends on Aave. The other chain checks Solana&apos;s
-              finality itself, so no one else holds the keys.
-            </p>
-            <div className="mt-10 flex flex-wrap gap-3">
-              <Link
-                href="/alpenglow"
-                className={`inline-flex min-h-11 items-center rounded-lg bg-emerald-400 px-5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-300 ${focus}`}
-              >
-                Try the live demo
-              </Link>
-              <a
-                href={DOCS_URL}
-                target="_blank"
-                rel="noreferrer"
-                className={`inline-flex min-h-11 items-center rounded-lg border border-zinc-300 px-5 text-sm font-semibold text-zinc-900 transition-colors hover:border-zinc-400 ${focus}`}
-              >
-                Read the docs <span aria-hidden="true">&nbsp;↗</span>
-              </a>
-            </div>
-          </div>
-        </section>
+        <Hero />
 
         {/* How it works */}
         <section aria-labelledby="how" className="border-t border-zinc-200 px-4 py-16 sm:px-6">

@@ -1,6 +1,7 @@
 import "@/styles/globals.css";
 import "@solana/wallet-adapter-react-ui/styles.css";
 import type { AppProps } from "next/app";
+import { Geist_Mono, Mona_Sans } from "next/font/google";
 import { useMemo } from "react";
 import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react";
 import { WalletModalProvider } from "@solana/wallet-adapter-react-ui";
@@ -17,6 +18,14 @@ const SOLANA_RPC =
 // inlines it into the browser bundle.
 const SOLANA_WS = process.env.NEXT_PUBLIC_SOLANA_WS_URL || undefined;
 
+// Mona Sans (GitHub, SIL Open Font License): the heading font crossmint.com
+// uses. Variable weight and width. Geist Mono stays for code.
+// They are set on :root below, so text outside the page wrapper (the wallet
+// picker opens on <body>) uses them too. styles/globals.css maps them to
+// font-sans and font-mono.
+const monaSans = Mona_Sans({ subsets: ["latin"], variable: "--font-mona-sans", axes: ["wdth"] });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
+
 export default function App({ Component, pageProps }: AppProps) {
   const wallets = useMemo(() => [new PhantomWalletAdapter()], []);
   const config = useMemo(
@@ -27,7 +36,10 @@ export default function App({ Component, pageProps }: AppProps) {
     <ConnectionProvider endpoint={SOLANA_RPC} config={config}>
       <WalletProvider wallets={wallets} autoConnect>
         <WalletModalProvider>
-          <Component {...pageProps} />
+          <style>{`:root{--font-mona-sans:${monaSans.style.fontFamily};--font-geist-mono:${geistMono.style.fontFamily};}`}</style>
+          <div className="font-sans">
+            <Component {...pageProps} />
+          </div>
         </WalletModalProvider>
       </WalletProvider>
     </ConnectionProvider>
