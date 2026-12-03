@@ -26,3 +26,11 @@ body {
   color: var(--foreground);
   font-family: var(--font-mona-sans), ui-sans-serif, system-ui, sans-serif;
 }
+
+/* The Solana wallet library sets DM Sans on its button, dropdown and picker.
+   Use the site font there too. */
+.wallet-adapter-button,
+.wallet-adapter-dropdown-list,
+.wallet-adapter-modal-wrapper {
+  font-family: var(--font-mona-sans), ui-sans-serif, system-ui, sans-serif;
+}

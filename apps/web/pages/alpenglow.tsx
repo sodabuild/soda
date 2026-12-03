@@ -162,11 +162,12 @@ function TxRow({ label, tx }: { label: string; tx: EvmTxReport }) {
   );
 }
 
-function Stat({ k, v, strong }: { k: string; v: string; strong?: boolean }) {
+/** One label and value. `mono` is for addresses and hashes; numbers and words use the site font. */
+function Stat({ k, v, strong, mono }: { k: string; v: string; strong?: boolean; mono?: boolean }) {
   return (
     <div>
       <div className="text-xs text-zinc-600">{k}</div>
-      <div className={["font-mono", strong ? "text-lg text-emerald-800" : "text-zinc-900"].join(" ")}>{v}</div>
+      <div className={[mono ? "font-mono" : "tabular-nums", strong ? "text-lg text-emerald-800" : "text-zinc-900"].join(" ")}>{v}</div>
     </div>
   );
 }
@@ -384,7 +385,7 @@ export default function AlpenglowPage() {
               </p>
               {owner && state ? (
                 <div className="mt-4 grid gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-sm sm:grid-cols-2">
-                  <Stat k="Owner (Solana)" v={short(owner)} />
+                  <Stat k="Owner (Solana)" v={short(owner)} mono />
                   <Stat k={isLocal ? "Local SOL" : "Devnet SOL"} v={airdropping ? "airdropping…" : devnetSol == null ? "…" : devnetSol.toFixed(4)} />
                   <div className="sm:col-span-2">
                     <div className="text-xs text-zinc-600">SODA account on Base Sepolia (CREATE2 from the owner)</div>
@@ -511,7 +512,7 @@ export default function AlpenglowPage() {
                 <div className="mt-4 space-y-3 rounded-xl border border-zinc-200 bg-zinc-50 p-4">
                   <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
                     <Stat k="Solana slot" v={fmt(cert.slot)} />
-                    <Stat k={cert.real ? "Block ID" : "Blockhash"} v={cert.real ? short(cert.blockId, 6) : short(cert.blockhash, 4)} />
+                    <Stat k={cert.real ? "Block ID" : "Blockhash"} v={cert.real ? short(cert.blockId, 6) : short(cert.blockhash, 4)} mono />
                     <Stat k="Signed stake" v={`${cert.signedStakePct}%`} />
                     <Stat k={cert.real ? "Validators" : "Not signing"} v={cert.real ? fmt(cert.validators) : `${cert.nonSigners} / ${fmt(cert.validators)}`} />
                   </div>
